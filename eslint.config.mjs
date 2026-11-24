@@ -6,6 +6,15 @@ import pluginReactConfig from "eslint-plugin-react/configs/recommended.js"
 import { fixupConfigRules } from "@eslint/compat"
 
 export default [
+  {
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      "public/**",
+      "**/*.d.ts",
+      "next-sitemap.config.js",
+    ],
+  },
   // Apply settings to all JavaScript, TypeScript, and JSX/TSX files
   { files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"] },
   {
@@ -16,7 +25,10 @@ export default [
         ecmaVersion: 2021,
         sourceType: "module",
       },
-      globals: globals.browser, // Add browser global variables
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
     },
   },
 
@@ -35,9 +47,12 @@ export default [
     rules: {
       "no-console": "warn", // Warn when using console.log
       "no-unused-vars": "warn", // Warn for unused variables
+      "react/react-in-jsx-scope": "off",
+      "react/jsx-uses-react": "off",
       "react/prop-types": "off", // Disable React prop-types
+      "react/no-unescaped-entities": "off",
       "@typescript-eslint/no-unused-vars": ["warn"],
-      // Warn for unused TypeScript variables
+      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
 ]
