@@ -5,6 +5,8 @@ import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { ExternalLink } from 'lucide-react'
 import { Project as ProjectType } from '@/lib/data'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
+import FadeContent from '@/components/FadeContent/FadeContent'
 
 interface ProjectsProps {
   initialData?: ProjectType[]
@@ -34,11 +36,15 @@ export default function Projects({ initialData }: ProjectsProps) {
 
   return (
     <div>
-      <section id="projects" className="py-12 md:py-24 border-t">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold">My projects</h2>
-          <span className="text-sm text-muted-foreground">{projects.length} positions</span>
-        </div>
+      <section id="projects" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader
+          title="My projects"
+          rightSlot={
+            <span className="text-sm text-muted-foreground">
+              {projects.length} positions
+            </span>
+          }
+        />
 
         {loading && projects.length === 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -55,10 +61,9 @@ export default function Projects({ initialData }: ProjectsProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
-            {projects.map((project) => {
+            {projects.map((project, index) => {
               const ProjectCard = (
                 <div
-                  key={project.id}
                   className={`bg-muted/30 hover:bg-muted/50 rounded-3xl p-6 flex flex-col shadow-sm border border-border relative group transition-all hover:-translate-y-1 h-full min-h-[220px]`}
                 >
                   <div className="text-xs font-semibold text-muted-foreground mb-4 bg-background/50 border border-border w-fit px-3 py-1 rounded-full backdrop-blur-sm">
@@ -84,20 +89,28 @@ export default function Projects({ initialData }: ProjectsProps) {
                 </div>
               )
 
-              return project.url ? (
-                <a
+              return (
+                <FadeContent
                   key={project.id}
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block h-full outline-none focus:ring-2 focus:ring-primary rounded-3xl"
+                  yOffset={24}
+                  duration={600}
+                  delay={Math.min(index * 90, 360)}
+                  threshold={0.08}
+                  className="h-full"
                 >
-                  {ProjectCard}
-                </a>
-              ) : (
-                <div key={project.id} className="block h-full">
-                  {ProjectCard}
-                </div>
+                  {project.url ? (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block h-full outline-none focus:ring-2 focus:ring-primary rounded-3xl"
+                    >
+                      {ProjectCard}
+                    </a>
+                  ) : (
+                    <div className="block h-full">{ProjectCard}</div>
+                  )}
+                </FadeContent>
               )
             })}
           </div>

@@ -1,5 +1,5 @@
 import { db } from './firebase'
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query } from 'firebase/firestore'
 
 export interface Project {
   id: string
@@ -16,38 +16,53 @@ export interface SiteIdentity {
   bio: string
 }
 
+export interface Skill {
+  id: string
+  name: string
+}
+
 /**
  * Fetches all necessary data for the home page in one go (on the server).
  */
 export async function getHomePageData() {
   try {
     // Run fetches in parallel for better performance
-    const [identitySnap, projectsSnap] = await Promise.all([
+    const [identitySnap, projectsSnap, skillsSnap] = await Promise.all([
       getDoc(doc(db, 'site_config', 'identity')),
-      getDocs(query(collection(db, 'portfolio_projects')))
+      getDocs(query(collection(db, 'portfolio_projects'))),
+      getDocs(query(collection(db, 'portfolio_skills'))),
     ])
 
-    const identity = identitySnap.exists() 
-      ? identitySnap.data() as SiteIdentity 
+    const identity = identitySnap.exists()
+      ? (identitySnap.data() as SiteIdentity)
       : { displayName: 'Kevin Kantona', bio: '' }
 
-    const projects = projectsSnap.docs.map(doc => ({
+    const projects = projectsSnap.docs.map((doc) => ({
       id: doc.id,
-      ...doc.data()
+      ...doc.data(),
     })) as Project[]
 
     // Sort projects by title ascending
     projects.sort((a, b) => a.title.localeCompare(b.title))
 
+    const skills = skillsSnap.docs.map((doc) => ({
+      id: doc.id,
+      name: doc.data().name as string,
+    }))
+
+    skills.sort((a, b) => a.name.localeCompare(b.name))
+
     return {
       identity,
-      projects
+      projects,
+      skills,
     }
   } catch (error) {
     console.error('Error fetching home page data:', error)
     return {
       identity: { displayName: 'Kevin Kantona', bio: '' },
-      projects: []
+      projects: [],
+      skills: [],
     }
   }
 }

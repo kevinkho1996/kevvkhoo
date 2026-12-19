@@ -3,17 +3,24 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
+import { Skill } from '@/lib/data'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
+import FadeContent from '@/components/FadeContent/FadeContent'
 
-export default function Skills() {
-  const [skills, setSkills] = useState<{ id: string; name: string }[]>([])
-  const [loading, setLoading] = useState(true)
+interface SkillsProps {
+  initialData?: Skill[]
+}
+
+export default function Skills({ initialData }: SkillsProps) {
+  const [skills, setSkills] = useState<Skill[]>(initialData || [])
+  const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
     const q = collection(db, 'portfolio_skills')
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetchedSkills = snapshot.docs.map((doc) => ({
         id: doc.id,
-        name: doc.data().name,
+        name: doc.data().name as string,
       }))
 
       fetchedSkills.sort((a, b) => a.name.localeCompare(b.name))
@@ -26,10 +33,10 @@ export default function Skills() {
 
   return (
     <div>
-      <section id="skills" className="py-12 md:py-24 border-t">
-        <h2 className="text-3xl font-bold mb-8">Skills and Expertise</h2>
+      <section id="skills" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader title="Skills and Expertise" />
 
-        {loading ? (
+        {loading && skills.length === 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
@@ -40,13 +47,18 @@ export default function Skills() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {skills.map((skill) => (
-              <div
+            {skills.map((skill, index) => (
+              <FadeContent
                 key={skill.id}
-                className="bg-muted p-4 rounded-lg text-center shadow-sm"
+                yOffset={16}
+                duration={500}
+                delay={Math.min(index * 45, 360)}
+                threshold={0.08}
               >
-                <p className="font-medium">{skill.name}</p>
-              </div>
+                <div className="bg-muted p-4 rounded-lg text-center shadow-sm">
+                  <p className="font-medium">{skill.name}</p>
+                </div>
+              </FadeContent>
             ))}
 
             {skills.length === 0 && (
