@@ -5,6 +5,7 @@ import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { Skill } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
+import FadeContent from '@/components/FadeContent/FadeContent'
 
 interface SkillsProps {
   initialData?: Skill[]
@@ -46,13 +47,18 @@ export default function Skills({ initialData }: SkillsProps) {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {skills.map((skill) => (
-              <div
+            {skills.map((skill, index) => (
+              <FadeContent
                 key={skill.id}
-                className="bg-muted p-4 rounded-lg text-center shadow-sm"
+                yOffset={16}
+                duration={500}
+                delay={Math.min(index * 45, 360)}
+                threshold={0.08}
               >
-                <p className="font-medium">{skill.name}</p>
-              </div>
+                <div className="bg-muted p-4 rounded-lg text-center shadow-sm">
+                  <p className="font-medium">{skill.name}</p>
+                </div>
+              </FadeContent>
             ))}
 
             {skills.length === 0 && (

@@ -108,10 +108,10 @@ export default function Profile({ initialData }: ProfileProps) {
           </FadeContent>
         </div>
         <FadeContent
-          yOffset={20}
-          duration={700}
+          yOffset={24}
+          duration={750}
           initialOpacity={0}
-          delay={120}
+          delay={1000}
         >
           <div className="flex-1 flex justify-center">
             <div className="relative w-64 h-64 md:w-72 md:h-72 rounded-full overflow-hidden border-4 border-muted shadow-lg">
