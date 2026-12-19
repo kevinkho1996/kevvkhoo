@@ -1,78 +1,193 @@
 'use client'
-import Image from 'next/image'
-import Link from 'next/link'
+
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useTheme } from 'next-themes'
+import { ArrowUpRight, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Github, Linkedin, Mail, ExternalLink } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+const NAV_ITEMS = [
+  { id: 'about', label: 'About Me', shortLabel: 'About' },
+  { id: 'projects', label: 'Projects', shortLabel: 'Projects' },
+  { id: 'skills', label: 'Skills', shortLabel: 'Skills' },
+  { id: 'contacts', label: 'Contact', shortLabel: 'Contact' },
+] as const
 
 export default function Header() {
   const pathname = usePathname()
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('profile')
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (pathname?.startsWith('/admin')) return
+
+    const sectionIds = ['profile', 'about', 'projects', 'skills', 'contacts']
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
+    if (elements.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.3, 0.6],
+      },
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [pathname])
+
   if (pathname?.startsWith('/admin')) return null
 
   const handleScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault()
     const element = document.getElementById(targetId)
     if (element) {
-      // 64px offset for the fixed header
       const y = element.getBoundingClientRect().top + window.scrollY - 64
-      window.scrollTo({ top: y, behavior: 'smooth' })
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
+      setActiveSection(targetId)
     }
+  }
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
   }
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
-        <div className="container mx-auto px-6 sm:px-4 flex h-16 items-center justify-between gap-4 max-w-6xl">
-          <button
-            onClick={(e) => handleScroll(e, 'profile')}
-            className="font-bold text-xl cursor-pointer hover:opacity-80 transition-opacity"
-          >
-            Kevin Kantona
-          </button>
-          <nav className="hidden md:flex gap-6">
-            <a
-              href="#about"
-              onClick={(e) => handleScroll(e, 'about')}
-              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+      <header
+        className={cn(
+          'sticky top-0 z-40 w-full transition-colors duration-300',
+          isScrolled
+            ? 'border-b border-border/80 bg-background/90 backdrop-blur-md'
+            : 'border-b border-transparent bg-background/80 backdrop-blur-sm',
+        )}
+      >
+        <div className="container mx-auto px-4 sm:px-6 flex h-16 items-center justify-between gap-4 max-w-6xl">
+          <div className="flex items-center gap-10">
+            <button
+              type="button"
+              onClick={(e) => handleScroll(e, 'profile')}
+              className="group flex items-center gap-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+              aria-label="Scroll to top"
             >
-              About
-            </a>
-            <a
-              href="#projects"
-              onClick={(e) => handleScroll(e, 'projects')}
-              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105">
+                K
+              </span>
+              <span className="font-semibold text-base tracking-tight text-foreground">
+                Kevin Kantona
+              </span>
+            </button>
+
+            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => handleScroll(e, item.id)}
+                    className={cn(
+                      'text-sm transition-colors cursor-pointer py-1 relative',
+                      isActive
+                        ? 'text-foreground font-medium'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {item.label}
+                    <span
+                      className={cn(
+                        'absolute left-0 right-0 -bottom-0.5 h-px bg-foreground transition-transform duration-300 origin-left',
+                        isActive ? 'scale-x-100' : 'scale-x-0',
+                      )}
+                    />
+                  </a>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              Projects
-            </a>
-            <a
-              href="#skills"
-              onClick={(e) => handleScroll(e, 'skills')}
-              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            >
-              Skills
-            </a>
+              {mounted && resolvedTheme === 'dark' ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </Button>
+
             <a
               href="#contacts"
               onClick={(e) => handleScroll(e, 'contacts')}
-              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1.5 py-1"
             >
-              Contacts
+              <span>Contact Me</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-          </nav>
-          <a
-            href="#contacts"
-            onClick={(e) => handleScroll(e, 'contacts')}
-            className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          >
-            <Button variant="outline" size="sm">
-              <Mail className="mr-2 h-4 w-4" />
-              Contact Me
-            </Button>
-          </a>
+          </div>
         </div>
       </header>
+
+      {/* Mobile Floating Bottom Pill Navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)]"
+      >
+        <div className="flex items-center gap-1 rounded-full border border-border/80 bg-background/90 backdrop-blur-md p-1.5 shadow-lg">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => handleScroll(e, item.id)}
+                className={cn(
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
+                  isActive
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {item.shortLabel}
+              </a>
+            )
+          })}
+        </div>
+      </nav>
     </>
   )
 }
