@@ -12,8 +12,8 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
-        <Profile initialData={identity} />
+      <main className="container mx-auto px-4 sm:px-6 pt-0 pb-24 md:pb-12 max-w-6xl">
+        <Profile initialData={identity} projectsCount={projects.length} />
         <About initialData={identity} />
         <Projects initialData={projects} />
         <Skills initialData={skills} />
