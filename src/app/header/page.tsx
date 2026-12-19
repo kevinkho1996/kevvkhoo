@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { useTheme } from 'next-themes'
-import { ArrowUpRight, Moon, Sun } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
@@ -16,14 +14,8 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const pathname = usePathname()
-  const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -76,10 +68,6 @@ export default function Header() {
     }
   }
 
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-  }
-
   return (
     <>
       <header
@@ -90,23 +78,26 @@ export default function Header() {
             : 'border-b border-transparent bg-background/80 backdrop-blur-sm',
         )}
       >
-        <div className="container mx-auto px-4 sm:px-6 flex h-16 items-center justify-between gap-4 max-w-6xl">
+        <div className="container mx-auto px-3.5 sm:px-6 flex h-16 items-center justify-between gap-3 max-w-6xl">
           <div className="flex items-center gap-10">
             <button
               type="button"
               onClick={(e) => handleScroll(e, 'profile')}
-              className="group flex items-center gap-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
               aria-label="Scroll to top"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105">
                 K
               </span>
-              <span className="font-semibold text-base tracking-tight text-foreground">
+              <span className="font-semibold text-sm sm:text-base tracking-tight text-foreground">
                 Kevin Kantona
               </span>
             </button>
 
-            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-7"
+            >
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id
                 return (
@@ -134,31 +125,14 @@ export default function Header() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              {mounted && resolvedTheme === 'dark' ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </Button>
-
-            <a
-              href="#contacts"
-              onClick={(e) => handleScroll(e, 'contacts')}
-              className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1.5 py-1"
-            >
-              <span>Contact Me</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-          </div>
+          <a
+            href="#contacts"
+            onClick={(e) => handleScroll(e, 'contacts')}
+            className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1.5 py-1"
+          >
+            <span>Contact Me</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
       </header>
 
@@ -176,7 +150,7 @@ export default function Header() {
                 href={`#${item.id}`}
                 onClick={(e) => handleScroll(e, item.id)}
                 className={cn(
-                  'px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
+                  'px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
                   isActive
                     ? 'bg-foreground text-background'
                     : 'text-muted-foreground hover:text-foreground',

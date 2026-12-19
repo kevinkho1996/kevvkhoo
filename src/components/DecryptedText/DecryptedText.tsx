@@ -23,6 +23,25 @@ interface ScrambleState {
   isScrambling: boolean
 }
 
+// Character width buckets keep line width stable in proportional fonts (prevents jitter/reflow)
+const NARROW_CHARS = 'iljtfrI1'
+const MEDIUM_CHARS = 'abcdeghknopqsuvxyz23456789'
+const WIDE_CHARS = 'mwABCDEFGHKMNOPQRSTUVXYZ'
+
+function pickMatchedChar(originalChar: string, fallbackChars: string[]): string {
+  if (NARROW_CHARS.includes(originalChar)) {
+    return NARROW_CHARS[Math.floor(Math.random() * NARROW_CHARS.length)]
+  }
+  if (WIDE_CHARS.includes(originalChar)) {
+    return WIDE_CHARS[Math.floor(Math.random() * WIDE_CHARS.length)]
+  }
+  if (MEDIUM_CHARS.includes(originalChar)) {
+    return MEDIUM_CHARS[Math.floor(Math.random() * MEDIUM_CHARS.length)]
+  }
+  if (fallbackChars.length === 0) return originalChar
+  return fallbackChars[Math.floor(Math.random() * fallbackChars.length)]
+}
+
 export default function DecryptedText({
   text,
   speed = 40,
@@ -56,7 +75,6 @@ export default function DecryptedText({
     [text, characters, useOriginalCharsOnly],
   )
 
-  // Auto-scale reveal step for longer text so animation stays crisp (~0.7s) without thrashing main thread
   const stepSize = useMemo(() => {
     if (charsPerTick && charsPerTick > 0) return charsPerTick
     if (!sequential) return 1
@@ -128,9 +146,11 @@ export default function DecryptedText({
       if (availableChars.length === 0) return text
       const chars = text.split('')
       for (let i = 0; i < chars.length; i++) {
-        if (chars[i] === ' ' || revealedSet.has(i)) continue
-        chars[i] =
-          availableChars[Math.floor(Math.random() * availableChars.length)]
+        const ch = chars[i]
+        if (ch === ' ' || revealedSet.has(i)) continue
+        chars[i] = useOriginalCharsOnly
+          ? availableChars[Math.floor(Math.random() * availableChars.length)]
+          : pickMatchedChar(ch, availableChars)
       }
       return chars.join('')
     }
@@ -195,6 +215,7 @@ export default function DecryptedText({
     sequential,
     revealDirection,
     availableChars,
+    useOriginalCharsOnly,
     stepSize,
   ])
 
@@ -238,13 +259,21 @@ export default function DecryptedText({
   return (
     <motion.span
       ref={containerRef}
-      className={`inline-block whitespace-pre-wrap ${parentClassName}`}
+      className={`relative inline-grid whitespace-pre-wrap ${parentClassName}`}
       {...hoverProps}
       {...props}
     >
       <span className="sr-only">{text}</span>
 
-      <span aria-hidden="true">
+      {/* Invisible ghost copy locks exact final width & height to prevent layout jitter */}
+      <span
+        aria-hidden="true"
+        className={`invisible select-none col-start-1 row-start-1 ${className}`}
+      >
+        {text}
+      </span>
+
+      <span aria-hidden="true" className="col-start-1 row-start-1">
         {!state.isScrambling ? (
           <span className={className}>{state.displayText}</span>
         ) : useFastTwoSpanRender && revealDirection === 'start' ? (

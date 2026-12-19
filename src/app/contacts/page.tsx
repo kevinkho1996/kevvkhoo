@@ -134,15 +134,6 @@ export default function Contacts() {
                   </div>
                 </div>
               </div>
-
-              <div className="mt-auto pt-10">
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/20">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <p className="text-xs font-bold text-green-600 uppercase tracking-widest">
-                    Available for Collaboration
-                  </p>
-                </div>
-              </div>
             </div>
           </FadeContent>
           <FadeContent yOffset={24} duration={650} delay={180} threshold={0.08}>
