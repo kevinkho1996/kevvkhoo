@@ -108,8 +108,9 @@ export default function Profile({ initialData }: ProfileProps) {
           </FadeContent>
         </div>
         <FadeContent
-          yOffset={24}
-          duration={750}
+          yOffset={16}
+          duration={1500}
+          easing="cubic-bezier(0.25, 0.46, 0.45, 0.94)"
           initialOpacity={0}
           delay={1000}
         >
