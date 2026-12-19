@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { motion, HTMLMotionProps } from 'framer-motion'
 
 interface DecryptedTextProps extends HTMLMotionProps<'span'> {
@@ -14,34 +14,87 @@ interface DecryptedTextProps extends HTMLMotionProps<'span'> {
   encryptedClassName?: string
   parentClassName?: string
   animateOn?: 'view' | 'hover'
+  charsPerTick?: number
+}
+
+interface ScrambleState {
+  displayText: string
+  revealedCount: number
+  isScrambling: boolean
 }
 
 export default function DecryptedText({
   text,
-  speed = 50,
+  speed = 40,
   maxIterations = 10,
   sequential = false,
   revealDirection = 'start',
   useOriginalCharsOnly = false,
-  characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()_+',
+  characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
   className = '',
   parentClassName = '',
   encryptedClassName = '',
   animateOn = 'hover',
+  charsPerTick,
   ...props
 }: DecryptedTextProps) {
-  const [displayText, setDisplayText] = useState<string>(text)
-  const [isHovering, setIsHovering] = useState<boolean>(false)
-  const [isScrambling, setIsScrambling] = useState<boolean>(false)
-  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(new Set())
+  const [isActive, setIsActive] = useState<boolean>(false)
   const [hasAnimated, setHasAnimated] = useState<boolean>(false)
+  const [state, setState] = useState<ScrambleState>({
+    displayText: text,
+    revealedCount: text.length,
+    isScrambling: false,
+  })
   const containerRef = useRef<HTMLSpanElement>(null)
+  const revealedSetRef = useRef<Set<number>>(new Set())
+
+  const availableChars = useMemo(
+    () =>
+      useOriginalCharsOnly
+        ? Array.from(new Set(text.split(''))).filter((char) => char !== ' ')
+        : characters.split(''),
+    [text, characters, useOriginalCharsOnly],
+  )
+
+  // Auto-scale reveal step for longer text so animation stays crisp (~0.7s) without thrashing main thread
+  const stepSize = useMemo(() => {
+    if (charsPerTick && charsPerTick > 0) return charsPerTick
+    if (!sequential) return 1
+    if (text.length > 60) return 3
+    if (text.length > 35) return 2
+    return 1
+  }, [charsPerTick, sequential, text.length])
 
   useEffect(() => {
-    let interval: NodeJS.Timeout
-    let currentIteration = 0
+    if (!isActive) {
+      revealedSetRef.current = new Set()
+      setState({
+        displayText: text,
+        revealedCount: text.length,
+        isScrambling: false,
+      })
+      return
+    }
 
-    const getNextIndex = (revealedSet: Set<number>): number => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    if (prefersReducedMotion) {
+      setState({
+        displayText: text,
+        revealedCount: text.length,
+        isScrambling: false,
+      })
+      return
+    }
+
+    let rafId = 0
+    let lastTick = 0
+    let currentIteration = 0
+    const revealedSet = new Set<number>()
+    revealedSetRef.current = revealedSet
+
+    const getNextIndex = (): number => {
       const textLength = text.length
       switch (revealDirection) {
         case 'start':
@@ -71,140 +124,116 @@ export default function DecryptedText({
       }
     }
 
-    const availableChars = useOriginalCharsOnly
-      ? Array.from(new Set(text.split(''))).filter((char) => char !== ' ')
-      : characters.split('')
+    const shuffleText = (): string => {
+      if (availableChars.length === 0) return text
+      const chars = text.split('')
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] === ' ' || revealedSet.has(i)) continue
+        chars[i] =
+          availableChars[Math.floor(Math.random() * availableChars.length)]
+      }
+      return chars.join('')
+    }
 
-    const shuffleText = (
-      originalText: string,
-      currentRevealed: Set<number>,
-    ): string => {
-      if (useOriginalCharsOnly) {
-        const positions = originalText.split('').map((char, i) => ({
-          char,
-          isSpace: char === ' ',
-          index: i,
-          isRevealed: currentRevealed.has(i),
-        }))
+    const tick = (timestamp: number) => {
+      if (timestamp - lastTick < speed) {
+        rafId = window.requestAnimationFrame(tick)
+        return
+      }
+      lastTick = timestamp
 
-        const nonSpaceChars = positions
-          .filter((p) => !p.isSpace && !p.isRevealed)
-          .map((p) => p.char)
-
-        for (let i = nonSpaceChars.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1))
-          ;[nonSpaceChars[i], nonSpaceChars[j]] = [
-            nonSpaceChars[j],
-            nonSpaceChars[i],
-          ]
+      if (sequential) {
+        for (let s = 0; s < stepSize && revealedSet.size < text.length; s++) {
+          revealedSet.add(getNextIndex())
         }
 
-        let charIndex = 0
-        return positions
-          .map((p) => {
-            if (p.isSpace) return ' '
-            if (p.isRevealed) return originalText[p.index]
-            return nonSpaceChars[charIndex++]
+        if (revealedSet.size >= text.length) {
+          setState({
+            displayText: text,
+            revealedCount: text.length,
+            isScrambling: false,
           })
-          .join('')
+          return
+        }
+
+        setState({
+          displayText: shuffleText(),
+          revealedCount: revealedSet.size,
+          isScrambling: true,
+        })
+        rafId = window.requestAnimationFrame(tick)
       } else {
-        return originalText
-          .split('')
-          .map((char, i) => {
-            if (char === ' ') return ' '
-            if (currentRevealed.has(i)) return originalText[i]
-            return availableChars[
-              Math.floor(Math.random() * availableChars.length)
-            ]
+        currentIteration++
+        if (currentIteration >= maxIterations) {
+          setState({
+            displayText: text,
+            revealedCount: text.length,
+            isScrambling: false,
           })
-          .join('')
+          return
+        }
+
+        setState({
+          displayText: shuffleText(),
+          revealedCount: 0,
+          isScrambling: true,
+        })
+        rafId = window.requestAnimationFrame(tick)
       }
     }
 
-    if (isHovering) {
-      setIsScrambling(true)
-      interval = setInterval(() => {
-        setRevealedIndices((prevRevealed) => {
-          if (sequential) {
-            if (prevRevealed.size < text.length) {
-              const nextIndex = getNextIndex(prevRevealed)
-              const newRevealed = new Set(prevRevealed)
-              newRevealed.add(nextIndex)
-              setDisplayText(shuffleText(text, newRevealed))
-              return newRevealed
-            } else {
-              clearInterval(interval)
-              setIsScrambling(false)
-              return prevRevealed
-            }
-          } else {
-            setDisplayText(shuffleText(text, prevRevealed))
-            currentIteration++
-            if (currentIteration >= maxIterations) {
-              clearInterval(interval)
-              setIsScrambling(false)
-              setDisplayText(text)
-            }
-            return prevRevealed
-          }
-        })
-      }, speed)
-    } else {
-      setDisplayText(text)
-      setRevealedIndices(new Set())
-      setIsScrambling(false)
-    }
+    rafId = window.requestAnimationFrame(tick)
 
     return () => {
-      if (interval) clearInterval(interval)
+      if (rafId) window.cancelAnimationFrame(rafId)
     }
   }, [
-    isHovering,
+    isActive,
     text,
     speed,
     maxIterations,
     sequential,
     revealDirection,
-    characters,
-    useOriginalCharsOnly,
+    availableChars,
+    stepSize,
   ])
 
   useEffect(() => {
-    if (animateOn !== 'view') return
+    if (animateOn !== 'view' || hasAnimated) return
 
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !hasAnimated) {
-          setIsHovering(true)
-          setHasAnimated(true)
-        }
-      })
-    }
-
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.1,
-    }
-
-    const observer = new IntersectionObserver(observerCallback, observerOptions)
     const currentRef = containerRef.current
-    if (currentRef) {
-      observer.observe(currentRef)
-    }
+    if (!currentRef) return
 
-    return () => {
-      if (currentRef) observer.unobserve(currentRef)
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsActive(true)
+            setHasAnimated(true)
+            observer.disconnect()
+            break
+          }
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    observer.observe(currentRef)
+
+    return () => observer.disconnect()
   }, [animateOn, hasAnimated])
 
   const hoverProps =
     animateOn === 'hover'
       ? {
-          onMouseEnter: () => setIsHovering(true),
-          onMouseLeave: () => setIsHovering(false),
+          onMouseEnter: () => setIsActive(true),
+          onMouseLeave: () => setIsActive(false),
         }
       : {}
+
+  const useFastTwoSpanRender =
+    !state.isScrambling ||
+    (sequential && (revealDirection === 'start' || revealDirection === 'end'))
 
   return (
     <motion.span
@@ -213,22 +242,44 @@ export default function DecryptedText({
       {...hoverProps}
       {...props}
     >
-      <span className="sr-only">{displayText}</span>
+      <span className="sr-only">{text}</span>
 
       <span aria-hidden="true">
-        {displayText.split('').map((char, index) => {
-          const isRevealedOrDone =
-            revealedIndices.has(index) || !isScrambling || !isHovering
-
-          return (
-            <span
-              key={index}
-              className={isRevealedOrDone ? className : encryptedClassName}
-            >
-              {char}
+        {!state.isScrambling ? (
+          <span className={className}>{state.displayText}</span>
+        ) : useFastTwoSpanRender && revealDirection === 'start' ? (
+          <>
+            <span className={className}>
+              {state.displayText.slice(0, state.revealedCount)}
             </span>
-          )
-        })}
+            <span className={encryptedClassName || className}>
+              {state.displayText.slice(state.revealedCount)}
+            </span>
+          </>
+        ) : useFastTwoSpanRender && revealDirection === 'end' ? (
+          <>
+            <span className={encryptedClassName || className}>
+              {state.displayText.slice(0, text.length - state.revealedCount)}
+            </span>
+            <span className={className}>
+              {state.displayText.slice(text.length - state.revealedCount)}
+            </span>
+          </>
+        ) : (
+          state.displayText.split('').map((char, index) => {
+            const isRevealed = revealedSetRef.current.has(index)
+            return (
+              <span
+                key={index}
+                className={
+                  isRevealed ? className : encryptedClassName || className
+                }
+              >
+                {char}
+              </span>
+            )
+          })
+        )}
       </span>
     </motion.span>
   )

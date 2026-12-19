@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { db } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
 
 interface AboutProps {
   initialData?: SiteIdentity
@@ -42,8 +43,8 @@ export default function About({ initialData }: AboutProps) {
 
   return (
     <div>
-      <section id="about" className="py-12 md:py-24 border-t">
-        <h2 className="text-3xl font-bold mb-8">About Me</h2>
+      <section id="about" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader title="About Me" />
         <div className="grid md:grid-cols-2 gap-8">
           <div className="space-y-4 min-h-[160px] md:min-h-[200px]">
             {loading ? (

@@ -8,7 +8,7 @@ import Contacts from './contacts/page'
 export const revalidate = 3600 // Revalidate every hour
 
 export default async function Home() {
-  const { identity, projects } = await getHomePageData()
+  const { identity, projects, skills } = await getHomePageData()
 
   return (
     <div className="min-h-screen bg-background">
@@ -16,7 +16,7 @@ export default async function Home() {
         <Profile initialData={identity} />
         <About initialData={identity} />
         <Projects initialData={projects} />
-        <Skills />
+        <Skills initialData={skills} />
         <Contacts />
       </main>
     </div>

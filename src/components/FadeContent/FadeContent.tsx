@@ -8,53 +8,96 @@ interface FadeContentProps {
   easing?: string
   delay?: number
   threshold?: number
+  rootMargin?: string
   initialOpacity?: number
+  yOffset?: number
   className?: string
 }
 
 const FadeContent: React.FC<FadeContentProps> = ({
   children,
   blur = false,
-  duration = 1000,
-  easing = 'ease-out',
+  duration = 650,
+  easing = 'cubic-bezier(0.22, 1, 0.36, 1)',
   delay = 0,
   threshold = 0.1,
+  rootMargin = '0px 0px -32px 0px',
   initialOpacity = 0,
+  yOffset = 0,
   className = '',
 }) => {
   const [inView, setInView] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const element = ref.current
     if (!element) return
 
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    if (prefersReduced) {
+      setReducedMotion(true)
+      setInView(true)
+      return
+    }
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           observer.unobserve(element)
-          setTimeout(() => {
+          if (delay > 0) {
+            timeoutId = setTimeout(() => {
+              setInView(true)
+            }, delay)
+          } else {
             setInView(true)
-          }, delay)
+          }
         }
       },
-      { threshold },
+      { threshold, rootMargin },
     )
 
     observer.observe(element)
 
-    return () => observer.disconnect()
-  }, [threshold, delay])
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId)
+      observer.disconnect()
+    }
+  }, [threshold, rootMargin, delay])
+
+  const transitions = [
+    `opacity ${duration}ms ${easing}`,
+    yOffset !== 0 ? `transform ${duration}ms ${easing}` : null,
+    blur ? `filter ${duration}ms ${easing}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <div
       ref={ref}
       className={className}
-      style={{
-        opacity: inView ? 1 : initialOpacity,
-        transition: `opacity ${duration}ms ${easing}, filter ${duration}ms ${easing}`,
-        filter: blur ? (inView ? 'blur(0px)' : 'blur(10px)') : 'none',
-      }}
+      style={
+        reducedMotion
+          ? undefined
+          : {
+              opacity: inView ? 1 : initialOpacity,
+              transform:
+                yOffset !== 0
+                  ? inView
+                    ? 'translate3d(0, 0, 0)'
+                    : `translate3d(0, ${yOffset}px, 0)`
+                  : undefined,
+              filter: blur ? (inView ? 'blur(0px)' : 'blur(6px)') : undefined,
+              transition: transitions,
+              willChange: inView ? 'auto' : 'opacity, transform',
+            }
+      }
     >
       {children}
     </div>

@@ -3,17 +3,23 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
+import { Skill } from '@/lib/data'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
 
-export default function Skills() {
-  const [skills, setSkills] = useState<{ id: string; name: string }[]>([])
-  const [loading, setLoading] = useState(true)
+interface SkillsProps {
+  initialData?: Skill[]
+}
+
+export default function Skills({ initialData }: SkillsProps) {
+  const [skills, setSkills] = useState<Skill[]>(initialData || [])
+  const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
     const q = collection(db, 'portfolio_skills')
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetchedSkills = snapshot.docs.map((doc) => ({
         id: doc.id,
-        name: doc.data().name,
+        name: doc.data().name as string,
       }))
 
       fetchedSkills.sort((a, b) => a.name.localeCompare(b.name))
@@ -26,10 +32,10 @@ export default function Skills() {
 
   return (
     <div>
-      <section id="skills" className="py-12 md:py-24 border-t">
-        <h2 className="text-3xl font-bold mb-8">Skills and Expertise</h2>
+      <section id="skills" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader title="Skills and Expertise" />
 
-        {loading ? (
+        {loading && skills.length === 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div

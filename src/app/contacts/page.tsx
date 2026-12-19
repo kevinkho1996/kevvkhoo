@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { db } from '@/lib/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
 
 export default function Contacts() {
   const [form, setForm] = useState({
@@ -77,8 +78,8 @@ export default function Contacts() {
   }
   return (
     <div>
-      <section id="contacts" className="py-12 md:py-24 border-t">
-        <h2 className="text-3xl font-bold mb-8">Get In Touch!</h2>
+      <section id="contacts" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader title="Get In Touch!" />
         <div className="grid md:grid-cols-2 gap-8">
           <div className="flex flex-col h-full justify-between py-2">
             <div className="space-y-8">

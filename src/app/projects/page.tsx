@@ -5,6 +5,7 @@ import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { ExternalLink } from 'lucide-react'
 import { Project as ProjectType } from '@/lib/data'
+import SectionHeader from '@/components/SectionHeader/SectionHeader'
 
 interface ProjectsProps {
   initialData?: ProjectType[]
@@ -34,11 +35,15 @@ export default function Projects({ initialData }: ProjectsProps) {
 
   return (
     <div>
-      <section id="projects" className="py-12 md:py-24 border-t">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold">My projects</h2>
-          <span className="text-sm text-muted-foreground">{projects.length} positions</span>
-        </div>
+      <section id="projects" className="py-12 md:py-24 border-t scroll-mt-16">
+        <SectionHeader
+          title="My projects"
+          rightSlot={
+            <span className="text-sm text-muted-foreground">
+              {projects.length} positions
+            </span>
+          }
+        />
 
         {loading && projects.length === 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
