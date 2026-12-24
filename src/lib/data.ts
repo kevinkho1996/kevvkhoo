@@ -9,6 +9,7 @@ export interface Project {
   bgColor: string
   textColor: string
   url?: string
+  imageUrl?: string
 }
 
 export interface SiteIdentity {

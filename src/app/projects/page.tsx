@@ -1,15 +1,111 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
-import { ExternalLink } from 'lucide-react'
 import { Project as ProjectType } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { Card } from '@/components/ui/card'
 
 interface ProjectsProps {
   initialData?: ProjectType[]
+}
+
+function getHostname(url?: string): string | null {
+  if (!url) return null
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return null
+  }
+}
+
+function getThumbnailSrc(project: ProjectType): string | null {
+  if (project.imageUrl && project.imageUrl.trim().length > 0) {
+    return project.imageUrl.trim()
+  }
+  if (project.url && /^https?:\/\//i.test(project.url.trim())) {
+    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(project.url.trim())}?w=800&h=500`
+  }
+  return null
+}
+
+function ProjectPreview({ project }: { project: ProjectType }) {
+  const src = getThumbnailSrc(project)
+  const hostname = getHostname(project.url)
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const showImage = Boolean(src) && !failed
+
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted/60 border border-border/70">
+      {/* Subtle loading pulse until image finishes painting */}
+      {showImage && !loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-muted/70 animate-pulse"
+        />
+      )}
+
+      {showImage && src ? (
+        <img
+          src={src}
+          alt={`${project.title} website preview`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`h-full w-full object-cover object-top transition-all duration-500 ease-out group-hover:scale-[1.03] ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ) : (
+        /* Graceful minimalist fallback wireframe when no URL or thumbnail fails */
+        <div className="h-full w-full flex flex-col justify-between p-4 bg-gradient-to-br from-muted/80 via-muted/40 to-background">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-border" />
+            <span className="h-2 w-2 rounded-full bg-border" />
+            <span className="h-2 w-2 rounded-full bg-border" />
+            {hostname && (
+              <span className="ml-2 text-[10px] text-muted-foreground/80 truncate">
+                {hostname}
+              </span>
+            )}
+          </div>
+          <div className="my-auto text-center px-2">
+            <p className="text-xl font-semibold tracking-tight text-foreground/80">
+              {project.title}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {project.subtitle}
+            </p>
+          </div>
+          <div className="h-2" />
+        </div>
+      )}
+
+      {/* Subtle hover scrim + centered circular arrow cue (Desktop) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors duration-300 pointer-events-none"
+      />
+
+      {project.url && (
+        <div
+          aria-hidden="true"
+          className="hidden md:flex absolute inset-0 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+        >
+          <span className="h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-300">
+            <ArrowUpRight className="h-5 w-5" />
+          </span>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function Projects({ initialData }: ProjectsProps) {
@@ -17,8 +113,6 @@ export default function Projects({ initialData }: ProjectsProps) {
   const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
-    // We still subscribe to updates in case admin changes something, 
-    // but the initial data is already there for the user.
     const q = collection(db, 'portfolio_projects')
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetchedProjects = snapshot.docs.map((doc) => ({
@@ -36,57 +130,71 @@ export default function Projects({ initialData }: ProjectsProps) {
 
   return (
     <div>
-      <section id="projects" className="py-12 md:py-24 border-t scroll-mt-16">
+      <section
+        id="projects"
+        className="py-16 md:py-24 border-t border-border/80 scroll-mt-16"
+      >
         <SectionHeader
-          title="My projects"
+          eyebrow="Portfolio"
+          title="Latest Works"
+          description="Selected web and mobile projects built with a focus on performance, usability, and clean engineering."
           rightSlot={
-            <span className="text-sm text-muted-foreground">
-              {projects.length} positions
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              {projects.length}{' '}
+              {projects.length === 1 ? 'project' : 'projects'}
             </span>
           }
+          className="mb-10"
         />
 
         {loading && projects.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="bg-muted/50 rounded-3xl p-6 h-64 animate-pulse"
-              ></div>
+              <div key={i} className="space-y-3">
+                <div className="aspect-[16/10] w-full rounded-2xl bg-muted/50 animate-pulse" />
+                <div className="h-5 w-1/2 rounded bg-muted/50 animate-pulse" />
+                <div className="h-4 w-1/3 rounded bg-muted/40 animate-pulse" />
+              </div>
             ))}
           </div>
         ) : projects.length === 0 ? (
-          <div className="text-center text-muted-foreground py-12">
+          <div className="text-center text-muted-foreground py-12 rounded-3xl border border-dashed border-border">
             No projects published yet. Check back soon!
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 auto-rows-fr">
             {projects.map((project, index) => {
-              const ProjectCard = (
-                <div
-                  className={`bg-muted/30 hover:bg-muted/50 rounded-3xl p-6 flex flex-col shadow-sm border border-border relative group transition-all hover:-translate-y-1 h-full min-h-[220px]`}
-                >
-                  <div className="text-xs font-semibold text-muted-foreground mb-4 bg-background/50 border border-border w-fit px-3 py-1 rounded-full backdrop-blur-sm">
-                    {project.date}
-                  </div>
+              const cardContent = (
+                <Card className="h-full rounded-3xl border-border/70 bg-card/90 hover:border-foreground/25 hover:shadow-md transition-all duration-300 hover:-translate-y-1 p-3.5 gap-0 shadow-xs group">
+                  <ProjectPreview project={project} />
 
-                  <div className="flex flex-col items-start justify-center flex-1 py-4">
-                    <h3 className="text-2xl font-bold mb-2 text-left text-foreground">
-                      {project.title}
-                    </h3>
-                    <p className="text-sm font-medium text-muted-foreground text-left">
-                      {project.subtitle}
-                    </p>
-                  </div>
-
-                  {project.url && (
-                    <div className="absolute top-4 right-4 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-background/80 p-2 rounded-full shadow-sm text-foreground border border-border">
-                        <ExternalLink className="w-5 h-5" />
+                  <div className="px-1.5 pt-4 pb-1.5 flex items-start justify-between gap-3 flex-1">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
+                          {project.title}
+                        </h3>
+                        {project.date && (
+                          <span className="text-[11px] text-muted-foreground/80 shrink-0">
+                            · {project.date}
+                          </span>
+                        )}
                       </div>
+                      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                        {project.subtitle}
+                      </p>
                     </div>
-                  )}
-                </div>
+
+                    {project.url && (
+                      <span
+                        aria-hidden="true"
+                        className="h-8 w-8 rounded-full border border-border/80 bg-background text-muted-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-colors flex items-center justify-center shrink-0 mt-0.5"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    )}
+                  </div>
+                </Card>
               )
 
               return (
@@ -103,12 +211,12 @@ export default function Projects({ initialData }: ProjectsProps) {
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block h-full outline-none focus:ring-2 focus:ring-primary rounded-3xl"
+                      className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl"
                     >
-                      {ProjectCard}
+                      {cardContent}
                     </a>
                   ) : (
-                    <div className="block h-full">{ProjectCard}</div>
+                    <div className="block h-full">{cardContent}</div>
                   )}
                 </FadeContent>
               )
