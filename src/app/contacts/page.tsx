@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
   Gauge,
@@ -15,6 +16,7 @@ import { db } from '@/lib/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import TypewriterText from '@/components/TypewriterText/TypewriterText'
 import { useLanguage } from '@/components/language-provider'
 
 const PILLAR_ICONS = {
@@ -24,8 +26,103 @@ const PILLAR_ICONS = {
 } as const
 
 export default function Contacts() {
-  const { t } = useLanguage()
+  const { locale, t } = useLanguage()
+  const prefersReducedMotion = useReducedMotion()
   const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const [bannerIndex, setBannerIndex] = useState(0)
+  const [activePhase, setActivePhase] = useState<
+    'typing-title' | 'typing-desc' | 'holding' | 'deleting-desc'
+  >('typing-title')
+  const [titleTarget, setTitleTarget] = useState(
+    t.contacts.bannerSlides[0].title,
+  )
+  const [descTarget, setDescTarget] = useState('')
+  const nextSlideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const advanceAfterDeleteRef = useRef(false)
+  const prevLocaleRef = useRef(locale)
+
+  const bannerSlides = t.contacts.bannerSlides
+  const activeSlide = bannerSlides[bannerIndex % bannerSlides.length]
+  const reserveTitles = useMemo(
+    () => bannerSlides.map((s) => s.title),
+    [bannerSlides],
+  )
+  const reserveDescriptions = useMemo(
+    () => bannerSlides.map((s) => s.description),
+    [bannerSlides],
+  )
+
+  // Smoothly re-sequence whenever the user switches EN <-> ID
+  useEffect(() => {
+    if (prevLocaleRef.current === locale) return
+    prevLocaleRef.current = locale
+
+    if (nextSlideTimerRef.current) {
+      clearTimeout(nextSlideTimerRef.current)
+      nextSlideTimerRef.current = null
+    }
+
+    const nextSlide =
+      t.contacts.bannerSlides[bannerIndex % t.contacts.bannerSlides.length]
+
+    if (descTarget !== '') {
+      advanceAfterDeleteRef.current = false
+      setActivePhase('deleting-desc')
+      setDescTarget('')
+    } else {
+      setActivePhase('typing-title')
+      setTitleTarget(nextSlide.title)
+    }
+  }, [locale, t.contacts.bannerSlides, bannerIndex, descTarget])
+
+  useEffect(() => {
+    return () => {
+      if (nextSlideTimerRef.current) {
+        clearTimeout(nextSlideTimerRef.current)
+      }
+    }
+  }, [])
+
+  const handleTitleComplete = useCallback(() => {
+    setActivePhase('typing-desc')
+    setDescTarget(activeSlide.description)
+  }, [activeSlide.description])
+
+  const handleDescriptionComplete = useCallback(() => {
+    if (activePhase === 'deleting-desc') {
+      if (advanceAfterDeleteRef.current) {
+        advanceAfterDeleteRef.current = false
+        const nextIdx = (bannerIndex + 1) % bannerSlides.length
+        setBannerIndex(nextIdx)
+        setTitleTarget(bannerSlides[nextIdx].title)
+      } else {
+        setTitleTarget(activeSlide.title)
+      }
+      setActivePhase('typing-title')
+      return
+    }
+
+    if (descTarget !== activeSlide.description) return
+    setActivePhase('holding')
+    if (prefersReducedMotion) return
+
+    if (nextSlideTimerRef.current) {
+      clearTimeout(nextSlideTimerRef.current)
+    }
+    nextSlideTimerRef.current = setTimeout(() => {
+      advanceAfterDeleteRef.current = true
+      setActivePhase('deleting-desc')
+      setDescTarget('')
+    }, 1100)
+  }, [
+    activePhase,
+    bannerIndex,
+    bannerSlides,
+    activeSlide.title,
+    activeSlide.description,
+    descTarget,
+    prefersReducedMotion,
+  ])
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -121,10 +218,26 @@ export default function Contacts() {
                   <span>{t.contacts.bannerEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-light tracking-[-0.03em] leading-[1.08]">
-                  {t.contacts.bannerTitle}
+                  <TypewriterText
+                    text={titleTarget}
+                    accessibleText={activeSlide.title}
+                    reserveTexts={reserveTitles}
+                    typeSpeed={32}
+                    deleteDuration={420}
+                    showCursor={activePhase === 'typing-title'}
+                    onComplete={handleTitleComplete}
+                  />
                 </h2>
                 <p className="text-sm sm:text-base text-background/75 leading-relaxed max-w-xl">
-                  {t.contacts.bannerDescription}
+                  <TypewriterText
+                    text={descTarget}
+                    accessibleText={activeSlide.description}
+                    reserveTexts={reserveDescriptions}
+                    typeSpeed={15}
+                    deleteDuration={480}
+                    showCursor={activePhase !== 'typing-title'}
+                    onComplete={handleDescriptionComplete}
+                  />
                 </p>
               </div>
 
@@ -137,20 +250,20 @@ export default function Contacts() {
                   <span>{t.contacts.bannerCta}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
-                <a
-                  href="https://www.linkedin.com/in/kevinkantona/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-full px-6 border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background cursor-pointer"
                 >
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full px-6 border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background cursor-pointer"
+                  <a
+                    href="https://www.linkedin.com/in/kevinkantona/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     <span>LinkedIn</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Button>
-                </a>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                  </a>
+                </Button>
               </div>
             </div>
           </div>

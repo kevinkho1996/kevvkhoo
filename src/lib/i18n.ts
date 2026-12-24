@@ -84,6 +84,23 @@ export const TRANSLATIONS = {
       bannerTitle: "Got a Vision? Let's Bring It to Life.",
       bannerDescription:
         "Always excited to collaborate on impactful web and mobile products. Reach out and let's build something thoughtful together.",
+      bannerSlides: [
+        {
+          title: "Got a Vision? Let's Bring It to Life.",
+          description:
+            "Always excited to collaborate on impactful web and mobile products. Reach out and let's build something thoughtful together.",
+        },
+        {
+          title: "Building a Product? Let's Make It Fast.",
+          description:
+            'From scalable Next.js web apps to React Native mobile experiences, I help teams ship clean, reliable software.',
+        },
+        {
+          title: "Need Frontend Leadership? Let's Connect.",
+          description:
+            'Open to discussing architecture, UI systems, or hands-on engineering collaboration for your next milestone.',
+        },
+      ],
       bannerCta: 'Start a Conversation',
       eyebrow: 'Contact',
       title: 'Get In Touch',
@@ -213,6 +230,23 @@ export const TRANSLATIONS = {
       bannerTitle: 'Punya ide proyek? Yuk bikin bareng.',
       bannerDescription:
         'Kalau lagi butuh partner buat bangun aplikasi web atau mobile, langsung aja hubungi saya.',
+      bannerSlides: [
+        {
+          title: 'Punya ide proyek? Yuk bikin bareng.',
+          description:
+            'Kalau lagi butuh partner buat bangun aplikasi web atau mobile, langsung aja hubungi saya.',
+        },
+        {
+          title: 'Butuh web & mobile yang cepat? Yuk diskusi.',
+          description:
+            'Dari aplikasi Next.js sampai React Native, saya bantu tim merilis produk yang rapi, kencang, dan nyaman dipakai.',
+        },
+        {
+          title: 'Cari partner frontend? Mulai dari sini.',
+          description:
+            'Terbuka untuk ngobrol soal arsitektur, sistem UI, maupun kolaborasi langsung di proyek kamu berikutnya.',
+        },
+      ],
       bannerCta: 'Kirim Pesan',
       eyebrow: 'Kontak',
       title: 'Hubungi Saya',

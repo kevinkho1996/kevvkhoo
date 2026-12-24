@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/components/language-provider'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 export default function Header() {
   const pathname = usePathname()
-  const { locale, setLocale, t } = useLanguage()
+  const { t } = useLanguage()
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
   const [showMobileHeader, setShowMobileHeader] = useState(false)
@@ -106,9 +106,12 @@ export default function Header() {
               type="button"
               onClick={(e) => handleScroll(e, 'profile')}
               className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-              aria-label="Scroll to top"
+              aria-label="Kevin Kantona, scroll to top"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105"
+              >
                 K
               </span>
               <span className="font-semibold text-sm sm:text-base tracking-tight text-foreground">
@@ -147,49 +150,9 @@ export default function Header() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-4">
+          <div className="flex items-center">
             {/* Compact EN | ID Language Switcher */}
-            <div
-              role="group"
-              aria-label="Language switcher"
-              className="inline-flex items-center rounded-full border border-border/80 bg-muted/50 p-0.5 text-[11px] font-medium"
-            >
-              <button
-                type="button"
-                onClick={() => setLocale('en')}
-                aria-pressed={locale === 'en'}
-                className={cn(
-                  'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
-                  locale === 'en'
-                    ? 'bg-foreground text-background'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocale('id')}
-                aria-pressed={locale === 'id'}
-                className={cn(
-                  'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
-                  locale === 'id'
-                    ? 'bg-foreground text-background'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                ID
-              </button>
-            </div>
-
-            <a
-              href="#contacts"
-              onClick={(e) => handleScroll(e, 'contacts')}
-              className="group inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1 py-1 whitespace-nowrap"
-            >
-              <span>{t.nav.contactCta}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            <LanguageSwitcher variant="default" />
           </div>
         </div>
       </header>

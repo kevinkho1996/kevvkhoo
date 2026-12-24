@@ -9,7 +9,7 @@ import KevinMobileBg from '@/components/images/profile-mobile-bg.jpg'
 import DecryptedText from '@/components/DecryptedText/DecryptedText'
 import FadeContent from '@/components/FadeContent/FadeContent'
 import { useLanguage } from '@/components/language-provider'
-import { cn } from '@/lib/utils'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { db } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
@@ -25,7 +25,7 @@ export default function Profile({
   projectsCount,
   hideDesktopPortrait = false,
 }: ProfileProps) {
-  const { locale, setLocale, t } = useLanguage()
+  const { t } = useLanguage()
   const [displayName, setDisplayName] = useState<string>(
     initialData?.displayName || '',
   )
@@ -69,38 +69,10 @@ export default function Profile({
     <div id="profile" className="scroll-mt-16">
       <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[100svh] md:min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-12 [@media(max-height:740px)]:pt-10 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
         {/* Subtle Mobile-Only Language Switcher (since Header hides on initial mobile Hero) */}
-        <div
-          role="group"
-          aria-label="Language switcher"
-          className="md:hidden absolute top-3.5 right-4 z-20 inline-flex items-center rounded-full border border-white/25 bg-black/25 backdrop-blur-sm p-0.5 text-[10px] font-medium"
-        >
-          <button
-            type="button"
-            onClick={() => setLocale('en')}
-            aria-pressed={locale === 'en'}
-            className={cn(
-              'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
-              locale === 'en'
-                ? 'bg-white text-neutral-950'
-                : 'text-white/75 hover:text-white',
-            )}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            onClick={() => setLocale('id')}
-            aria-pressed={locale === 'id'}
-            className={cn(
-              'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
-              locale === 'id'
-                ? 'bg-white text-neutral-950'
-                : 'text-white/75 hover:text-white',
-            )}
-          >
-            ID
-          </button>
-        </div>
+        <LanguageSwitcher
+          variant="glass"
+          className="md:hidden absolute top-3.5 right-4 z-20"
+        />
 
         {/* Phone & Small Foldable (< 768px) Full-Bleed Studio Photo Background */}
         <div
@@ -140,8 +112,8 @@ export default function Profile({
             aria-hidden="true"
             className={
               hideDesktopPortrait
-                ? 'hidden xl:flex shrink-0 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground/70 select-none'
-                : 'hidden xl:flex xl:col-span-1 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground/70 select-none'
+                ? 'hidden xl:flex shrink-0 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground select-none'
+                : 'hidden xl:flex xl:col-span-1 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground select-none'
             }
           >
             <span className="[writing-mode:vertical-rl] rotate-180">
@@ -175,7 +147,7 @@ export default function Profile({
                     <p className="text-xl sm:text-2xl md:text-3xl font-light md:font-normal tabular-nums tracking-tight text-white md:text-foreground drop-shadow-[0_1px_8px_rgba(0,0,0,0.2)] md:drop-shadow-none">
                       +5
                     </p>
-                    <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/75 md:text-muted-foreground mt-0.5">
+                    <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/90 md:text-muted-foreground mt-0.5">
                       {t.hero.yearsLabel}
                     </p>
                   </div>
@@ -187,7 +159,7 @@ export default function Profile({
                     <p className="text-xl sm:text-2xl md:text-3xl font-light md:font-normal tabular-nums tracking-tight text-white md:text-foreground drop-shadow-[0_1px_8px_rgba(0,0,0,0.2)] md:drop-shadow-none">
                       +{featuredProjectsCount}
                     </p>
-                    <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/75 md:text-muted-foreground mt-0.5">
+                    <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/90 md:text-muted-foreground mt-0.5">
                       {t.hero.projectsLabel}
                     </p>
                   </div>
@@ -210,7 +182,7 @@ export default function Profile({
                             aria-hidden="true"
                             className="h-px w-5 bg-white/45 md:hidden"
                           />
-                          <p className="text-sm sm:text-base md:text-lg text-white/85 md:text-muted-foreground tracking-wide md:tracking-normal">
+                          <p className="text-sm sm:text-base md:text-lg text-white/90 md:text-muted-foreground tracking-wide md:tracking-normal">
                             <span className="hidden md:inline">— </span>
                             {t.hero.introPrefix}{' '}
                             <span className="font-semibold md:font-medium text-white md:text-foreground">
@@ -247,7 +219,7 @@ export default function Profile({
                       maxIterations={15}
                       sequential={true}
                       revealDirection="start"
-                      className="text-xs sm:text-sm md:text-base text-white/85 md:text-muted-foreground leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)] md:drop-shadow-none"
+                      className="text-xs sm:text-sm md:text-base text-white/90 md:text-muted-foreground leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.2)] md:drop-shadow-none"
                     />
                   </div>
                 </div>
@@ -260,29 +232,30 @@ export default function Profile({
                   className="hidden md:block"
                 >
                   <div className="flex flex-wrap items-center gap-3 pt-3">
-                    <a
-                      href="https://www.linkedin.com/in/kevinkantona/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button className="rounded-full px-6 cursor-pointer">
-                        <span>{t.hero.viewLinkedin}</span>
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Button>
-                    </a>
-                    <a
-                      href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button
-                        variant="outline"
-                        className="rounded-full px-6 cursor-pointer"
+                    <Button asChild className="rounded-full px-6 cursor-pointer">
+                      <a
+                        href="https://www.linkedin.com/in/kevinkantona/"
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        <Download className="h-4 w-4" />
+                        <span>{t.hero.viewLinkedin}</span>
+                        <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                      </a>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="rounded-full px-6 cursor-pointer"
+                    >
+                      <a
+                        href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Download aria-hidden="true" className="h-4 w-4" />
                         <span>{t.hero.downloadCv}</span>
-                      </Button>
-                    </a>
+                      </a>
+                    </Button>
                   </div>
                 </FadeContent>
               </div>
@@ -313,29 +286,39 @@ export default function Profile({
               className="md:hidden w-full pt-3"
             >
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                <a
-                  href="https://www.linkedin.com/in/kevinkantona/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Button
+                  asChild
+                  className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-white text-neutral-950 hover:bg-white/90 shadow-md cursor-pointer"
                 >
-                  <Button className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-white text-neutral-950 hover:bg-white/90 shadow-md cursor-pointer">
-                    <span>{t.hero.viewLinkedin}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </Button>
-                </a>
-                <a
-                  href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button
-                    variant="outline"
-                    className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-black/35 text-white border-white/30 backdrop-blur-md hover:bg-black/50 hover:text-white cursor-pointer"
+                  <a
+                    href="https://www.linkedin.com/in/kevinkantona/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>{t.hero.viewLinkedin}</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                    />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-black/35 text-white border-white/30 backdrop-blur-md hover:bg-black/50 hover:text-white cursor-pointer"
+                >
+                  <a
+                    href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Download
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                    />
                     <span>{t.hero.downloadCv}</span>
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               </div>
             </FadeContent>
           </div>
