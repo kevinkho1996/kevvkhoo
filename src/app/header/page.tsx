@@ -16,15 +16,28 @@ export default function Header() {
   const pathname = usePathname()
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
+  const [showMobileHeader, setShowMobileHeader] = useState(false)
 
   useEffect(() => {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 12)
+
+      const aboutEl = document.getElementById('about')
+      if (aboutEl) {
+        // Reveal mobile header smoothly as user scrolls into About Me
+        setShowMobileHeader(aboutEl.getBoundingClientRect().top <= 140)
+      } else {
+        setShowMobileHeader(true)
+      }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pathname])
 
   useEffect(() => {
     if (pathname?.startsWith('/admin')) return
@@ -60,6 +73,11 @@ export default function Header() {
 
   const handleScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault()
+    if (targetId === 'profile') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setActiveSection('profile')
+      return
+    }
     const element = document.getElementById(targetId)
     if (element) {
       const y = element.getBoundingClientRect().top + window.scrollY - 64
@@ -72,7 +90,10 @@ export default function Header() {
     <>
       <header
         className={cn(
-          'sticky top-0 z-40 w-full transition-colors duration-300',
+          'fixed top-0 left-0 right-0 md:sticky z-40 w-full transition-all duration-300 ease-out',
+          showMobileHeader
+            ? 'translate-y-0 opacity-100 pointer-events-auto'
+            : '-translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto',
           isScrolled
             ? 'border-b border-border/80 bg-background/90 backdrop-blur-md'
             : 'border-b border-transparent bg-background/80 backdrop-blur-sm',

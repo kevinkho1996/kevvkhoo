@@ -64,7 +64,7 @@ export default function Profile({
 
   return (
     <div id="profile" className="scroll-mt-16">
-      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-5 [@media(max-height:740px)]:pt-3 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
+      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[100svh] md:min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-10 [@media(max-height:740px)]:pt-6 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
         {/* Phone & Small Foldable (< 768px) Full-Bleed Studio Photo Background */}
         <div
           aria-hidden="true"
