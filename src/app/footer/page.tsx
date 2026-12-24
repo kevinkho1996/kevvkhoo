@@ -94,7 +94,8 @@ export default function Footer() {
         {/* Bottom Row: Copyright + Back to Top */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-background/60">
           <p>
-            © {new Date().getFullYear()} Kevin Kantona. All rights reserved.
+            © {new Date().getFullYear()} Kevin Kantona Perdana. All rights
+            reserved.
           </p>
           <button
             type="button"
