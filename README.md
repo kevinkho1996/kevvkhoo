@@ -1,6 +1,6 @@
 # Kevin Kantona — Personal Portfolio & CMS
 
-Personal portfolio website for **Kevin Kantona (Kevin Kantona Perdana)** — Software Engineer Frontend & Tech Lead — built with Next.js App Router, Tailwind CSS v4, and Firebase Firestore, including a built-in `/admin` dashboard to manage profile identity, projects, skills, and client messages.
+Personal portfolio website for **Kevin Kantona Perdana** — Software Engineer Frontend & Tech Lead — built with Next.js App Router, Tailwind CSS v4, and Firebase Firestore, including a built-in `/admin` dashboard to manage profile identity, projects, skills, and client messages.
 
 - **Live Site**: [https://kevinkantona.com](https://kevinkantona.com)
 - **LinkedIn**: [linkedin.com/in/kevinkantona](https://www.linkedin.com/in/kevinkantona/)

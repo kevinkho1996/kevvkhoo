@@ -16,11 +16,11 @@ const SITE_URL = 'https://kevinkantona.com'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Kevin Kantona (Kevin Kantona Perdana) | Software Engineer',
-    template: '%s | Kevin Kantona',
+    default: 'Kevin Kantona Perdana | Software Engineer',
+    template: '%s | Kevin Kantona Perdana',
   },
   description:
-    'Official portfolio of Kevin Kantona (Kevin Kantona Perdana), a Software Engineer Frontend & Tech Lead specializing in Next.js, React Native, and modern web and mobile applications.',
+    'Official portfolio of Kevin Kantona Perdana, a Software Engineer Frontend & Tech Lead specializing in Next.js, React Native, and modern web and mobile applications.',
   keywords: [
     'Kevin Kantona',
     'Kevin Kantona Perdana',
@@ -40,16 +40,16 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: SITE_URL,
-    siteName: 'Kevin Kantona',
-    title: 'Kevin Kantona (Kevin Kantona Perdana) | Software Engineer',
+    siteName: 'Kevin Kantona Perdana',
+    title: 'Kevin Kantona Perdana | Software Engineer',
     description:
-      'Official portfolio of Kevin Kantona (Kevin Kantona Perdana), Software Engineer Frontend & Tech Lead building fast, maintainable web and mobile applications.',
+      'Official portfolio of Kevin Kantona Perdana, Software Engineer Frontend & Tech Lead building fast, maintainable web and mobile applications.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kevin Kantona (Kevin Kantona Perdana) | Software Engineer',
+    title: 'Kevin Kantona Perdana | Software Engineer',
     description:
-      'Official portfolio of Kevin Kantona (Kevin Kantona Perdana), Software Engineer Frontend & Tech Lead.',
+      'Official portfolio of Kevin Kantona Perdana, Software Engineer Frontend & Tech Lead.',
   },
   robots: {
     index: true,
