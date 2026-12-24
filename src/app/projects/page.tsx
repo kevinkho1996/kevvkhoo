@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { collection, onSnapshot } from 'firebase/firestore'
@@ -35,8 +35,23 @@ function getThumbnailSrc(project: ProjectType): string | null {
 function ProjectPreview({ project }: { project: ProjectType }) {
   const src = getThumbnailSrc(project)
   const hostname = getHostname(project.url)
+  const imgRef = useRef<HTMLImageElement | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+    const img = imgRef.current
+    if (img && img.complete) {
+      if (img.naturalWidth > 0) {
+        setLoaded(true)
+      } else {
+        setFailed(true)
+      }
+    } else {
+      setLoaded(false)
+    }
+  }, [src])
 
   const showImage = Boolean(src) && !failed
 
@@ -52,6 +67,7 @@ function ProjectPreview({ project }: { project: ProjectType }) {
 
       {showImage && src ? (
         <img
+          ref={imgRef}
           src={src}
           alt={`${project.title} website preview`}
           loading="lazy"
