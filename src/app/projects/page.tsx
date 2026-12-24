@@ -7,6 +7,7 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { Project as ProjectType } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { useLanguage } from '@/components/language-provider'
 import { Card } from '@/components/ui/card'
 
 interface ProjectsProps {
@@ -32,7 +33,13 @@ function getThumbnailSrc(project: ProjectType): string | null {
   return null
 }
 
-function ProjectPreview({ project }: { project: ProjectType }) {
+function ProjectPreview({
+  project,
+  displaySubtitle,
+}: {
+  project: ProjectType
+  displaySubtitle: string
+}) {
   const src = getThumbnailSrc(project)
   const hostname = getHostname(project.url)
   const imgRef = useRef<HTMLImageElement | null>(null)
@@ -57,7 +64,6 @@ function ProjectPreview({ project }: { project: ProjectType }) {
 
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted/60 border border-border/70">
-      {/* Subtle loading pulse until image finishes painting */}
       {showImage && !loaded && (
         <div
           aria-hidden="true"
@@ -80,7 +86,6 @@ function ProjectPreview({ project }: { project: ProjectType }) {
           }`}
         />
       ) : (
-        /* Graceful minimalist fallback wireframe when no URL or thumbnail fails */
         <div className="h-full w-full flex flex-col justify-between p-4 bg-gradient-to-br from-muted/80 via-muted/40 to-background">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-border" />
@@ -97,14 +102,13 @@ function ProjectPreview({ project }: { project: ProjectType }) {
               {project.title}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              {project.subtitle}
+              {displaySubtitle}
             </p>
           </div>
           <div className="h-2" />
         </div>
       )}
 
-      {/* Subtle hover scrim + centered circular arrow cue (Desktop) */}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors duration-300 pointer-events-none"
@@ -125,6 +129,7 @@ function ProjectPreview({ project }: { project: ProjectType }) {
 }
 
 export default function Projects({ initialData }: ProjectsProps) {
+  const { locale, t } = useLanguage()
   const [projects, setProjects] = useState<ProjectType[]>(initialData || [])
   const [loading, setLoading] = useState(!initialData)
 
@@ -151,13 +156,13 @@ export default function Projects({ initialData }: ProjectsProps) {
         className="py-16 md:py-24 border-t border-border/80 scroll-mt-16"
       >
         <SectionHeader
-          eyebrow="Portfolio"
-          title="Latest Works"
-          description="Selected web and mobile projects built with a focus on performance, usability, and clean engineering."
+          eyebrow={t.projects.eyebrow}
+          title={t.projects.title}
+          description={t.projects.description}
           rightSlot={
             <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {projects.length}{' '}
-              {projects.length === 1 ? 'project' : 'projects'}
+              {projects.length === 1 ? t.projects.singular : t.projects.plural}
             </span>
           }
           className="mb-10"
@@ -175,14 +180,24 @@ export default function Projects({ initialData }: ProjectsProps) {
           </div>
         ) : projects.length === 0 ? (
           <div className="text-center text-muted-foreground py-12 rounded-3xl border border-dashed border-border">
-            No projects published yet. Check back soon!
+            {t.projects.empty}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 auto-rows-fr">
             {projects.map((project, index) => {
+              const displaySubtitle =
+                locale === 'id' &&
+                project.subtitleId &&
+                project.subtitleId.trim().length > 0
+                  ? project.subtitleId
+                  : project.subtitle
+
               const cardContent = (
                 <Card className="h-full rounded-3xl border-border/70 bg-card/90 hover:border-foreground/25 hover:shadow-md transition-all duration-300 hover:-translate-y-1 p-3.5 gap-0 shadow-xs group">
-                  <ProjectPreview project={project} />
+                  <ProjectPreview
+                    project={project}
+                    displaySubtitle={displaySubtitle}
+                  />
 
                   <div className="px-1.5 pt-4 pb-1.5 flex items-start justify-between gap-3 flex-1">
                     <div className="min-w-0 space-y-1">
@@ -197,7 +212,7 @@ export default function Projects({ initialData }: ProjectsProps) {
                         )}
                       </div>
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-                        {project.subtitle}
+                        {displaySubtitle}
                       </p>
                     </div>
 

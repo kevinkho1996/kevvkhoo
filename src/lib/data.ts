@@ -5,6 +5,7 @@ export interface Project {
   id: string
   title: string
   subtitle: string
+  subtitleId?: string
   date: string
   bgColor: string
   textColor: string
@@ -15,6 +16,7 @@ export interface Project {
 export interface SiteIdentity {
   displayName: string
   bio: string
+  bioId?: string
 }
 
 export interface Skill {

@@ -3,18 +3,20 @@
 import { usePathname } from 'next/navigation'
 import { ArrowUp, Github, Linkedin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
-const FOOTER_LINKS = [
-  { id: 'profile', label: 'Home' },
-  { id: 'about', label: 'About Me' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contacts', label: 'Contact' },
-] as const
+import { useLanguage } from '@/components/language-provider'
 
 export default function Footer() {
   const pathname = usePathname()
+  const { t } = useLanguage()
   if (pathname?.startsWith('/admin')) return null
+
+  const footerLinks = [
+    { id: 'profile', label: t.nav.home },
+    { id: 'about', label: t.nav.about },
+    { id: 'projects', label: t.nav.projects },
+    { id: 'skills', label: t.nav.skills },
+    { id: 'contacts', label: t.nav.contact },
+  ] as const
 
   const handleScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault()
@@ -38,7 +40,7 @@ export default function Footer() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-x-6 gap-y-2.5"
           >
-            {FOOTER_LINKS.map((item) => (
+            {footerLinks.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -94,15 +96,14 @@ export default function Footer() {
         {/* Bottom Row: Copyright + Back to Top */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-background/60">
           <p>
-            © {new Date().getFullYear()} Kevin Kantona Perdana. All rights
-            reserved.
+            © {new Date().getFullYear()} Kevin Kantona Perdana. {t.footer.rights}
           </p>
           <button
             type="button"
             onClick={(e) => handleScroll(e, 'profile')}
             className="inline-flex items-center gap-1.5 text-background/70 hover:text-background transition-colors cursor-pointer group"
           >
-            <span>Back to top</span>
+            <span>{t.footer.backToTop}</span>
             <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
           </button>
         </div>

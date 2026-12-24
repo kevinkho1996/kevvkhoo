@@ -6,6 +6,7 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { Skill } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { useLanguage } from '@/components/language-provider'
 import { Card, CardContent } from '@/components/ui/card'
 
 interface SkillsProps {
@@ -13,6 +14,7 @@ interface SkillsProps {
 }
 
 export default function Skills({ initialData }: SkillsProps) {
+  const { t } = useLanguage()
   const [skills, setSkills] = useState<Skill[]>(initialData || [])
   const [loading, setLoading] = useState(!initialData)
 
@@ -39,13 +41,13 @@ export default function Skills({ initialData }: SkillsProps) {
         className="py-16 md:py-24 border-t border-border/80 scroll-mt-16"
       >
         <SectionHeader
-          eyebrow="Capabilities"
-          title="Skills & Expertise"
-          description="Core technologies and tools I use daily to craft fast, maintainable web and mobile products."
+          eyebrow={t.skills.eyebrow}
+          title={t.skills.title}
+          description={t.skills.description}
           rightSlot={
             skills.length > 0 ? (
               <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                {skills.length} technologies
+                {skills.length} {t.skills.unit}
               </span>
             ) : undefined
           }
@@ -63,7 +65,7 @@ export default function Skills({ initialData }: SkillsProps) {
           </div>
         ) : skills.length === 0 ? (
           <div className="text-center text-muted-foreground py-12 rounded-3xl border border-dashed border-border">
-            No skills found. Add some from the admin dashboard!
+            {t.skills.empty}
           </div>
         ) : (
           <FadeContent yOffset={22} duration={650} delay={60} threshold={0.08}>

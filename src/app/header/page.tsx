@@ -4,19 +4,21 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const NAV_ITEMS = [
-  { id: 'about', label: 'About Me', shortLabel: 'About' },
-  { id: 'projects', label: 'Projects', shortLabel: 'Projects' },
-  { id: 'skills', label: 'Skills', shortLabel: 'Skills' },
-  { id: 'contacts', label: 'Contact', shortLabel: 'Contact' },
-] as const
+import { useLanguage } from '@/components/language-provider'
 
 export default function Header() {
   const pathname = usePathname()
+  const { locale, setLocale, t } = useLanguage()
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
   const [showMobileHeader, setShowMobileHeader] = useState(false)
+
+  const navItems = [
+    { id: 'about', label: t.nav.about, shortLabel: t.nav.aboutShort },
+    { id: 'projects', label: t.nav.projects, shortLabel: t.nav.projects },
+    { id: 'skills', label: t.nav.skills, shortLabel: t.nav.skills },
+    { id: 'contacts', label: t.nav.contact, shortLabel: t.nav.contact },
+  ] as const
 
   useEffect(() => {
     const onScroll = () => {
@@ -24,7 +26,6 @@ export default function Header() {
 
       const aboutEl = document.getElementById('about')
       if (aboutEl) {
-        // Reveal mobile header smoothly as user scrolls into About Me
         setShowMobileHeader(aboutEl.getBoundingClientRect().top <= 140)
       } else {
         setShowMobileHeader(true)
@@ -119,7 +120,7 @@ export default function Header() {
               aria-label="Primary navigation"
               className="hidden md:flex items-center gap-7"
             >
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const isActive = activeSection === item.id
                 return (
                   <a
@@ -146,14 +147,50 @@ export default function Header() {
             </nav>
           </div>
 
-          <a
-            href="#contacts"
-            onClick={(e) => handleScroll(e, 'contacts')}
-            className="group inline-flex items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1.5 py-1"
-          >
-            <span>Contact Me</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            {/* Compact EN | ID Language Switcher */}
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center rounded-full border border-border/80 bg-muted/50 p-0.5 text-[11px] font-medium"
+            >
+              <button
+                type="button"
+                onClick={() => setLocale('en')}
+                aria-pressed={locale === 'en'}
+                className={cn(
+                  'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
+                  locale === 'en'
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('id')}
+                aria-pressed={locale === 'id'}
+                className={cn(
+                  'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
+                  locale === 'id'
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                ID
+              </button>
+            </div>
+
+            <a
+              href="#contacts"
+              onClick={(e) => handleScroll(e, 'contacts')}
+              className="group inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1 py-1 whitespace-nowrap"
+            >
+              <span>{t.nav.contactCta}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -163,7 +200,7 @@ export default function Header() {
         className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)]"
       >
         <div className="flex items-center gap-1 rounded-full border border-border/80 bg-background/90 backdrop-blur-md p-1.5 shadow-lg">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeSection === item.id
             return (
               <a
