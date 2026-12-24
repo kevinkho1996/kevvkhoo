@@ -23,6 +23,7 @@ interface Project {
   bgColor: string
   textColor: string
   url?: string
+  imageUrl?: string
   createdAt?: string
 }
 
@@ -37,6 +38,7 @@ export default function ProjectRegistryPage() {
     title: '',
     subtitle: '',
     url: '',
+    imageUrl: '',
   })
 
   useEffect(() => {
@@ -90,6 +92,7 @@ export default function ProjectRegistryPage() {
       title: item.title,
       subtitle: item.subtitle,
       url: item.url || '',
+      imageUrl: item.imageUrl || '',
     })
     setIsModalOpen(true)
   }
@@ -101,6 +104,7 @@ export default function ProjectRegistryPage() {
       title: '',
       subtitle: '',
       url: '',
+      imageUrl: '',
     })
   }
 
@@ -274,6 +278,20 @@ export default function ProjectRegistryPage() {
                     type="url"
                     className="w-full bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="https://..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Custom Thumbnail URL (Optional)
+                  </label>
+                  <input
+                    value={newProject.imageUrl}
+                    onChange={(e) =>
+                      setNewProject({ ...newProject, imageUrl: e.target.value })
+                    }
+                    type="url"
+                    className="w-full bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Leave blank to auto-generate preview from Project URL"
                   />
                 </div>
 
