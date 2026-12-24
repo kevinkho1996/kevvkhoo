@@ -37,6 +37,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  verification: {
+    google: 'pnBcDVO1uVCpetdMeRp2gwbb9s91_Q0drPES2EHnllw',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
