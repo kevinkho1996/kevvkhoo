@@ -8,6 +8,8 @@ import KevinCutout from '@/components/images/profile-cutout.png'
 import KevinMobileBg from '@/components/images/profile-mobile-bg.jpg'
 import DecryptedText from '@/components/DecryptedText/DecryptedText'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { useLanguage } from '@/components/language-provider'
+import { cn } from '@/lib/utils'
 import { db } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
@@ -23,6 +25,7 @@ export default function Profile({
   projectsCount,
   hideDesktopPortrait = false,
 }: ProfileProps) {
+  const { locale, setLocale, t } = useLanguage()
   const [displayName, setDisplayName] = useState<string>(
     initialData?.displayName || '',
   )
@@ -64,7 +67,41 @@ export default function Profile({
 
   return (
     <div id="profile" className="scroll-mt-16">
-      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[100svh] md:min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-10 [@media(max-height:740px)]:pt-6 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
+      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[100svh] md:min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-12 [@media(max-height:740px)]:pt-10 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
+        {/* Subtle Mobile-Only Language Switcher (since Header hides on initial mobile Hero) */}
+        <div
+          role="group"
+          aria-label="Language switcher"
+          className="md:hidden absolute top-3.5 right-4 z-20 inline-flex items-center rounded-full border border-white/25 bg-black/25 backdrop-blur-sm p-0.5 text-[10px] font-medium"
+        >
+          <button
+            type="button"
+            onClick={() => setLocale('en')}
+            aria-pressed={locale === 'en'}
+            className={cn(
+              'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
+              locale === 'en'
+                ? 'bg-white text-neutral-950'
+                : 'text-white/75 hover:text-white',
+            )}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            onClick={() => setLocale('id')}
+            aria-pressed={locale === 'id'}
+            className={cn(
+              'px-2 py-0.5 rounded-full transition-colors cursor-pointer',
+              locale === 'id'
+                ? 'bg-white text-neutral-950'
+                : 'text-white/75 hover:text-white',
+            )}
+          >
+            ID
+          </button>
+        </div>
+
         {/* Phone & Small Foldable (< 768px) Full-Bleed Studio Photo Background */}
         <div
           aria-hidden="true"
@@ -108,7 +145,7 @@ export default function Profile({
             }
           >
             <span className="[writing-mode:vertical-rl] rotate-180">
-              Frontend Engineer
+              {t.hero.railRole}
             </span>
             <span className="w-px flex-1 bg-border my-5" />
             <span className="[writing-mode:vertical-rl] rotate-180">
@@ -139,7 +176,7 @@ export default function Profile({
                       +5
                     </p>
                     <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/75 md:text-muted-foreground mt-0.5">
-                      Years experience
+                      {t.hero.yearsLabel}
                     </p>
                   </div>
                   <div
@@ -151,7 +188,7 @@ export default function Profile({
                       +{featuredProjectsCount}
                     </p>
                     <p className="text-[10px] md:text-xs uppercase md:normal-case tracking-[0.12em] sm:tracking-[0.14em] md:tracking-normal text-white/75 md:text-muted-foreground mt-0.5">
-                      Featured projects
+                      {t.hero.projectsLabel}
                     </p>
                   </div>
                 </div>
@@ -162,7 +199,7 @@ export default function Profile({
                 <FadeContent yOffset={18} duration={650} delay={100}>
                   <div className="space-y-1.5 md:space-y-2">
                     <h1 className="text-5xl [@media(max-height:740px)]:text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6rem] font-extralight md:font-light tracking-[-0.04em] leading-[0.95] text-white md:text-foreground drop-shadow-[0_2px_14px_rgba(0,0,0,0.25)] md:drop-shadow-none">
-                      Hello
+                      {t.hero.greeting}
                     </h1>
                     <div className="min-h-[24px] flex items-center justify-center md:justify-start gap-2.5 md:gap-0">
                       {loading ? (
@@ -175,7 +212,7 @@ export default function Profile({
                           />
                           <p className="text-sm sm:text-base md:text-lg text-white/85 md:text-muted-foreground tracking-wide md:tracking-normal">
                             <span className="hidden md:inline">— </span>
-                            It&apos;s{' '}
+                            {t.hero.introPrefix}{' '}
                             <span className="font-semibold md:font-medium text-white md:text-foreground">
                               {displayName}
                             </span>
@@ -193,7 +230,7 @@ export default function Profile({
                 <div className="space-y-1.5 flex flex-col items-center md:items-start">
                   <div className="inline-flex items-center px-3 sm:px-3.5 py-1 rounded-full bg-white/12 border border-white/25 backdrop-blur-sm shadow-xs md:p-0 md:rounded-none md:bg-transparent md:border-0 md:backdrop-blur-none md:shadow-none">
                     <DecryptedText
-                      text="Software Engineer FrontEnd"
+                      text={t.hero.role}
                       animateOn="view"
                       speed={35}
                       maxIterations={15}
@@ -204,7 +241,7 @@ export default function Profile({
                   </div>
                   <div className="max-w-[290px] sm:max-w-md">
                     <DecryptedText
-                      text="I develop internal mobile and web application that help teams work more efficiently and effectively"
+                      text={t.hero.tagline}
                       animateOn="view"
                       speed={25}
                       maxIterations={15}
@@ -229,7 +266,7 @@ export default function Profile({
                       rel="noopener noreferrer"
                     >
                       <Button className="rounded-full px-6 cursor-pointer">
-                        <span>View LinkedIn</span>
+                        <span>{t.hero.viewLinkedin}</span>
                         <ArrowUpRight className="h-4 w-4" />
                       </Button>
                     </a>
@@ -243,7 +280,7 @@ export default function Profile({
                         className="rounded-full px-6 cursor-pointer"
                       >
                         <Download className="h-4 w-4" />
-                        <span>Download CV</span>
+                        <span>{t.hero.downloadCv}</span>
                       </Button>
                     </a>
                   </div>
@@ -262,7 +299,7 @@ export default function Profile({
                   onClick={handleScrollToAbout}
                   className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-fit cursor-pointer group"
                 >
-                  <span>Scroll down</span>
+                  <span>{t.hero.scrollDown}</span>
                   <ArrowDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
                 </a>
               </FadeContent>
@@ -282,7 +319,7 @@ export default function Profile({
                   rel="noopener noreferrer"
                 >
                   <Button className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-white text-neutral-950 hover:bg-white/90 shadow-md cursor-pointer">
-                    <span>View LinkedIn</span>
+                    <span>{t.hero.viewLinkedin}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
                 </a>
@@ -296,7 +333,7 @@ export default function Profile({
                     className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-black/35 text-white border-white/30 backdrop-blur-md hover:bg-black/50 hover:text-white cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span>Download CV</span>
+                    <span>{t.hero.downloadCv}</span>
                   </Button>
                 </a>
               </div>

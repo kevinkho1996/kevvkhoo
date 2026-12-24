@@ -10,11 +10,13 @@ export default function IdentityProfilePage() {
   const { toggleSidebar } = useContext(AdminContext)
   const [displayName, setDisplayName] = useState('')
   const [bio, setBio] = useState('')
+  const [bioId, setBioId] = useState('')
 
   // To keep track if values have changed vs the database
   const [originalData, setOriginalData] = useState<{
     displayName: string
     bio: string
+    bioId: string
   } | null>(null)
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -34,13 +36,15 @@ export default function IdentityProfilePage() {
           const data = docSnap.data()
           setDisplayName(data.displayName || '')
           setBio(data.bio || '')
+          setBioId(data.bioId || '')
           setOriginalData({
             displayName: data.displayName || '',
             bio: data.bio || '',
+            bioId: data.bioId || '',
           })
         } else {
           // Document doesn't exist yet (first run)
-          setOriginalData({ displayName: '', bio: '' })
+          setOriginalData({ displayName: '', bio: '', bioId: '' })
         }
       } catch (error) {
         console.error('Error fetching identity:', error)
@@ -65,12 +69,13 @@ export default function IdentityProfilePage() {
         {
           displayName,
           bio,
+          bioId,
           updatedAt: new Date().toISOString(),
         },
         { merge: true },
       )
 
-      setOriginalData({ displayName, bio })
+      setOriginalData({ displayName, bio, bioId })
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
 
       // Auto dismiss success message
@@ -90,13 +95,16 @@ export default function IdentityProfilePage() {
     if (originalData) {
       setDisplayName(originalData.displayName)
       setBio(originalData.bio)
+      setBioId(originalData.bioId)
       setMessage(null)
     }
   }
 
   const hasUnsavedChanges =
     originalData &&
-    (displayName !== originalData.displayName || bio !== originalData.bio)
+    (displayName !== originalData.displayName ||
+      bio !== originalData.bio ||
+      bioId !== originalData.bioId)
 
   return (
     <>
@@ -130,15 +138,27 @@ export default function IdentityProfilePage() {
             className="bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 w-full text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
           />
         </div>
-        <div className="mb-8">
+        <div className="mb-6">
           <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
-            About Me (Bio)
+            About Me (Bio — English)
           </label>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             disabled={isSubmitting || isLoading}
-            placeholder="Write a short biography..."
+            placeholder="Write a short biography in English..."
+            className="bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 w-full h-48 text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 resize-none leading-relaxed"
+          />
+        </div>
+        <div className="mb-8">
+          <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+            About Me (Bio — Bahasa Indonesia, Optional)
+          </label>
+          <textarea
+            value={bioId}
+            onChange={(e) => setBioId(e.target.value)}
+            disabled={isSubmitting || isLoading}
+            placeholder="Tulis biografi singkat dalam Bahasa Indonesia (kosongkan jika ingin otomatis pakai versi English)..."
             className="bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 w-full h-48 text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 resize-none leading-relaxed"
           />
         </div>

@@ -15,29 +15,16 @@ import { db } from '@/lib/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { useLanguage } from '@/components/language-provider'
 
-const VALUE_PILLARS = [
-  {
-    icon: Layers,
-    title: 'Future-Proof Solutions',
-    description:
-      'Scalable architecture built with modern frameworks to grow alongside your product.',
-  },
-  {
-    icon: Gauge,
-    title: 'Performance First',
-    description:
-      'Optimized for smooth interactions, fast load times, SEO, and accessibility.',
-  },
-  {
-    icon: Sparkles,
-    title: 'User-Centric Design',
-    description:
-      'Interfaces crafted with clarity and real-world usability at the center.',
-  },
-] as const
+const PILLAR_ICONS = {
+  solutions: Layers,
+  performance: Gauge,
+  design: Sparkles,
+} as const
 
 export default function Contacts() {
+  const { t } = useLanguage()
   const nameInputRef = useRef<HTMLInputElement | null>(null)
   const [form, setForm] = useState({
     name: '',
@@ -73,7 +60,7 @@ export default function Contacts() {
     if (!form.name || !form.email || !form.message) {
       setStatus({
         type: 'error',
-        message: 'Please fill in all required fields.',
+        message: t.contacts.form.requiredError,
       })
       return
     }
@@ -96,13 +83,13 @@ export default function Contacts() {
       setForm({ name: '', email: '', subject: '', message: '' })
       setStatus({
         type: 'success',
-        message: 'Message sent successfully! I will get back to you soon.',
+        message: t.contacts.form.successMessage,
       })
     } catch (error) {
       console.error('Error adding document: ', error)
       setStatus({
         type: 'error',
-        message: 'Failed to send message. Please try again later.',
+        message: t.contacts.form.errorMessage,
       })
     } finally {
       setIsLoading(false)
@@ -115,7 +102,7 @@ export default function Contacts() {
         id="contacts"
         className="py-16 md:py-24 border-t border-border/80 scroll-mt-16 space-y-12 md:space-y-16"
       >
-        {/* High-Contrast Editorial CTA Banner (inspired by mockup) */}
+        {/* High-Contrast Editorial CTA Banner */}
         <FadeContent yOffset={24} duration={650} threshold={0.1}>
           <div className="relative overflow-hidden rounded-3xl bg-foreground text-background px-6 py-10 sm:px-10 sm:py-12 md:px-12 md:py-14">
             <div
@@ -131,15 +118,13 @@ export default function Contacts() {
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-background/65">
                   <span className="h-1.5 w-1.5 rounded-full bg-background/70" />
-                  <span>Collaboration</span>
+                  <span>{t.contacts.bannerEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-light tracking-[-0.03em] leading-[1.08]">
-                  Got a Vision? Let&apos;s Bring It to Life.
+                  {t.contacts.bannerTitle}
                 </h2>
                 <p className="text-sm sm:text-base text-background/75 leading-relaxed max-w-xl">
-                  Always excited to collaborate on impactful web and mobile
-                  products. Reach out and let&apos;s build something thoughtful
-                  together.
+                  {t.contacts.bannerDescription}
                 </p>
               </div>
 
@@ -149,7 +134,7 @@ export default function Contacts() {
                   onClick={handleFocusForm}
                   className="rounded-full px-6 bg-background text-foreground hover:bg-background/90 cursor-pointer"
                 >
-                  <span>Start a Conversation</span>
+                  <span>{t.contacts.bannerCta}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
                 <a
@@ -176,18 +161,18 @@ export default function Contacts() {
           {/* Left Column: Header + Value Pillars */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
             <SectionHeader
-              eyebrow="Contact"
-              title="Get In Touch"
-              description="Have a project that needs frontend leadership, or simply want to connect? Send a message directly using the form."
+              eyebrow={t.contacts.eyebrow}
+              title={t.contacts.title}
+              description={t.contacts.description}
               className="mb-2"
             />
 
             <div className="space-y-3.5">
-              {VALUE_PILLARS.map((pillar, index) => {
-                const Icon = pillar.icon
+              {t.contacts.pillars.map((pillar, index) => {
+                const Icon = PILLAR_ICONS[pillar.key]
                 return (
                   <FadeContent
-                    key={pillar.title}
+                    key={pillar.key}
                     yOffset={20}
                     duration={600}
                     delay={80 + index * 75}
@@ -229,13 +214,13 @@ export default function Contacts() {
                           htmlFor="name"
                           className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
                         >
-                          Name *
+                          {t.contacts.form.nameLabel}
                         </label>
                         <input
                           ref={nameInputRef}
                           id="name"
                           className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
-                          placeholder="Your Name"
+                          placeholder={t.contacts.form.namePlaceholder}
                           value={form.name}
                           onChange={handleChange}
                           disabled={isLoading}
@@ -246,13 +231,13 @@ export default function Contacts() {
                           htmlFor="email"
                           className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
                         >
-                          Email *
+                          {t.contacts.form.emailLabel}
                         </label>
                         <input
                           id="email"
                           type="email"
                           className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
-                          placeholder="you@example.com"
+                          placeholder={t.contacts.form.emailPlaceholder}
                           value={form.email}
                           onChange={handleChange}
                           disabled={isLoading}
@@ -265,12 +250,12 @@ export default function Contacts() {
                         htmlFor="subject"
                         className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
                       >
-                        Subject
+                        {t.contacts.form.subjectLabel}
                       </label>
                       <input
                         id="subject"
                         className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
-                        placeholder="What is this about?"
+                        placeholder={t.contacts.form.subjectPlaceholder}
                         value={form.subject}
                         onChange={handleChange}
                         disabled={isLoading}
@@ -282,13 +267,13 @@ export default function Contacts() {
                         htmlFor="message"
                         className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
                       >
-                        Message *
+                        {t.contacts.form.messageLabel}
                       </label>
                       <textarea
                         id="message"
                         rows={4}
                         className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow resize-none"
-                        placeholder="Tell me about your project or idea..."
+                        placeholder={t.contacts.form.messagePlaceholder}
                         value={form.message}
                         onChange={handleChange}
                         disabled={isLoading}
@@ -314,11 +299,11 @@ export default function Contacts() {
                       {isLoading ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Sending...</span>
+                          <span>{t.contacts.form.sending}</span>
                         </>
                       ) : (
                         <>
-                          <span>Send Message</span>
+                          <span>{t.contacts.form.submit}</span>
                           <Send className="h-4 w-4" />
                         </>
                       )}

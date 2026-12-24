@@ -19,6 +19,7 @@ interface Project {
   id: string
   title: string
   subtitle: string
+  subtitleId?: string
   date: string
   bgColor: string
   textColor: string
@@ -37,6 +38,7 @@ export default function ProjectRegistryPage() {
   const [newProject, setNewProject] = useState({
     title: '',
     subtitle: '',
+    subtitleId: '',
     url: '',
     imageUrl: '',
   })
@@ -91,6 +93,7 @@ export default function ProjectRegistryPage() {
     setNewProject({
       title: item.title,
       subtitle: item.subtitle,
+      subtitleId: item.subtitleId || '',
       url: item.url || '',
       imageUrl: item.imageUrl || '',
     })
@@ -103,6 +106,7 @@ export default function ProjectRegistryPage() {
     setNewProject({
       title: '',
       subtitle: '',
+      subtitleId: '',
       url: '',
       imageUrl: '',
     })
@@ -253,7 +257,7 @@ export default function ProjectRegistryPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Subtitle / Category
+                    Subtitle / Category (English)
                   </label>
                   <input
                     required
@@ -264,6 +268,23 @@ export default function ProjectRegistryPage() {
                     type="text"
                     className="w-full bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="E.g. Frontend"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Subtitle (Bahasa Indonesia, Optional)
+                  </label>
+                  <input
+                    value={newProject.subtitleId}
+                    onChange={(e) =>
+                      setNewProject({
+                        ...newProject,
+                        subtitleId: e.target.value,
+                      })
+                    }
+                    type="text"
+                    className="w-full bg-[#f4f7fe] dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Kosongkan jika ingin otomatis pakai versi English"
                   />
                 </div>
                 <div>

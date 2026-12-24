@@ -15,6 +15,7 @@ import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
+import { useLanguage } from '@/components/language-provider'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
@@ -22,35 +23,17 @@ interface AboutProps {
   initialData?: SiteIdentity
 }
 
-const KEY_FACTS = [
-  {
-    icon: GraduationCap,
-    label: 'Education',
-    value: 'B.S. Computer Science',
-    meta: 'Universitas Ciputra',
-  },
-  {
-    icon: MapPin,
-    label: 'Location',
-    value: 'South Tangerang, Banten',
-    meta: 'Indonesia',
-  },
-  {
-    icon: Globe,
-    label: 'Languages',
-    value: 'Indonesian, English, German',
-    meta: 'Multilingual collaboration',
-  },
-  {
-    icon: Code2,
-    label: 'Core Focus',
-    value: 'Web & Mobile Frontend',
-    meta: 'React Native, Next.js & UI systems',
-  },
-] as const
+const FACT_ICONS = {
+  education: GraduationCap,
+  location: MapPin,
+  languages: Globe,
+  focus: Code2,
+} as const
 
 export default function About({ initialData }: AboutProps) {
+  const { locale, t } = useLanguage()
   const [bio, setBio] = useState<string>(initialData?.bio || '')
+  const [bioId, setBioId] = useState<string>(initialData?.bioId || '')
   const [displayName, setDisplayName] = useState<string>(
     initialData?.displayName || 'Kevin Kantona',
   )
@@ -64,27 +47,25 @@ export default function About({ initialData }: AboutProps) {
         const docSnap = await getDoc(doc(db, 'site_config', 'identity'))
 
         if (docSnap.exists()) {
-          setBio(docSnap.data().bio || '')
-          if (docSnap.data().displayName) {
-            setDisplayName(docSnap.data().displayName)
+          const data = docSnap.data()
+          setBio(data.bio || '')
+          setBioId(data.bioId || '')
+          if (data.displayName) {
+            setDisplayName(data.displayName)
           }
         } else {
-          setBio(
-            'I am a software engineer specializing in frontend experiences with a deep passion for interaction design...',
-          )
+          setBio(t.about.fallbackBio)
         }
       } catch (error) {
         console.error('Error fetching bio:', error)
-        setBio(
-          'I am a software engineer specializing in frontend experiences with a deep passion for interaction design...',
-        )
+        setBio(t.about.fallbackBio)
       } finally {
         setLoading(false)
       }
     }
 
     fetchIdentity()
-  }, [initialData])
+  }, [initialData, t.about.fallbackBio])
 
   const handleScrollToContacts = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -95,6 +76,11 @@ export default function About({ initialData }: AboutProps) {
     }
   }
 
+  const activeBio =
+    locale === 'id' && bioId.trim().length > 0
+      ? bioId
+      : bio || t.about.fallbackBio
+
   return (
     <div>
       <section
@@ -102,9 +88,9 @@ export default function About({ initialData }: AboutProps) {
         className="py-16 md:py-24 border-t border-border/80 scroll-mt-16"
       >
         <SectionHeader
-          eyebrow="About"
-          title="About Me"
-          description="A closer look at my background, leadership approach, and craft."
+          eyebrow={t.about.eyebrow}
+          title={t.about.title}
+          description={t.about.description}
           className="mb-6"
         />
 
@@ -114,14 +100,14 @@ export default function About({ initialData }: AboutProps) {
               {/* Personal Letter Opening */}
               <div className="space-y-1">
                 <p className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                  I&apos;m {displayName}
+                  {t.about.introPrefix} {displayName}
                 </p>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  FrontEnd Engineer &amp; Tech Lead · 5+ Years Experience
+                  {t.about.roleSummary}
                 </p>
               </div>
 
-              {/* Bio from Firebase */}
+              {/* Bio from Firebase (auto-uses bioId when locale is 'id' and bioId is provided) */}
               <div className="min-h-[140px]">
                 {loading ? (
                   <div className="space-y-3">
@@ -132,18 +118,18 @@ export default function About({ initialData }: AboutProps) {
                   </div>
                 ) : (
                   <p className="text-sm sm:text-[15px] text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                    {bio}
+                    {activeBio}
                   </p>
                 )}
               </div>
 
               {/* Compact Key Facts Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-5 border-t border-border/70">
-                {KEY_FACTS.map((fact) => {
-                  const Icon = fact.icon
+                {t.about.facts.map((fact) => {
+                  const Icon = FACT_ICONS[fact.key]
                   return (
                     <div
-                      key={fact.label}
+                      key={fact.key}
                       className="flex items-start gap-3 rounded-2xl bg-muted/40 border border-border/50 p-3.5"
                     >
                       <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 mt-0.5">
@@ -172,7 +158,7 @@ export default function About({ initialData }: AboutProps) {
                   onClick={handleScrollToContacts}
                   className="rounded-full px-5 cursor-pointer group"
                 >
-                  <span>Let&apos;s Talk</span>
+                  <span>{t.about.letsTalk}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Button>
 
@@ -180,7 +166,7 @@ export default function About({ initialData }: AboutProps) {
 
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground mr-1">
-                    Let&apos;s Connect
+                    {t.about.letsConnect}
                   </span>
                   <a
                     href="https://www.linkedin.com/in/kevinkantona/"
