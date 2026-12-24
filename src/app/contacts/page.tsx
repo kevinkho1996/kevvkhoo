@@ -33,10 +33,10 @@ export default function Contacts() {
   const [activePhase, setActivePhase] = useState<
     'typing-title' | 'typing-desc' | 'holding' | 'deleting-desc'
   >('typing-title')
-  const [titleTarget, setTitleTarget] = useState(
+  const [titleTarget, setTitleTarget] = useState<string>(
     t.contacts.bannerSlides[0].title,
   )
-  const [descTarget, setDescTarget] = useState('')
+  const [descTarget, setDescTarget] = useState<string>('')
   const nextSlideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const advanceAfterDeleteRef = useRef(false)
   const prevLocaleRef = useRef(locale)
