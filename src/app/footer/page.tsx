@@ -1,39 +1,109 @@
 'use client'
+
 import { usePathname } from 'next/navigation'
+import { ArrowUp, Github, Linkedin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Github, Linkedin, Mail } from 'lucide-react'
+
+const FOOTER_LINKS = [
+  { id: 'profile', label: 'Home' },
+  { id: 'about', label: 'About Me' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contacts', label: 'Contact' },
+] as const
 
 export default function Footer() {
   const pathname = usePathname()
   if (pathname?.startsWith('/admin')) return null
 
+  const handleScroll = (e: React.MouseEvent, targetId: string) => {
+    e.preventDefault()
+    if (targetId === 'profile') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    const element = document.getElementById(targetId)
+    if (element) {
+      const y = element.getBoundingClientRect().top + window.scrollY - 64
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' })
+    }
+  }
+
   return (
-    <footer className="border-t py-6 md:py-8">
-      <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 max-w-6xl">
-        <div className="text-center md:text-left">
-          <p className="text-sm text-muted-foreground">
-            {new Date().getFullYear()} Kevin Kantona. All rights reserved.
-          </p>
+    <footer className="bg-foreground text-background pt-12 pb-24 md:py-12">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+        {/* Top Row: Quick Navigation + Brand/Domain & Socials */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-background/15">
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2.5"
+          >
+            {FOOTER_LINKS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => handleScroll(e, item.id)}
+                className="text-sm text-background/70 hover:text-background transition-colors cursor-pointer"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://kevinkantona.com"
+              className="text-xl sm:text-2xl font-light tracking-tight text-background hover:text-background/85 transition-colors"
+            >
+              kevinkantona.com
+            </a>
+
+            <div className="flex items-center gap-1.5">
+              <a
+                href="https://github.com/kevinkho1996"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+              >
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
+                >
+                  <Github className="h-4 w-4" />
+                </Button>
+              </a>
+              <a
+                href="https://linkedin.com/in/kevinkantona"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
+                >
+                  <Linkedin className="h-4 w-4" />
+                </Button>
+              </a>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-4">
-          <a
-            href="https://github.com/kevinkho1996"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Bottom Row: Copyright + Back to Top */}
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-background/60">
+          <p>
+            © {new Date().getFullYear()} Kevin Kantona. All rights reserved.
+          </p>
+          <button
+            type="button"
+            onClick={(e) => handleScroll(e, 'profile')}
+            className="inline-flex items-center gap-1.5 text-background/70 hover:text-background transition-colors cursor-pointer group"
           >
-            <Button variant="ghost" size="icon">
-              <Github className="h-5 w-5" />
-            </Button>
-          </a>
-          <a
-            href="https://linkedin.com/in/kevinkantona"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button variant="ghost" size="icon">
-              <Linkedin className="h-5 w-5" />
-            </Button>
-          </a>
+            <span>Back to top</span>
+            <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+          </button>
         </div>
       </div>
     </footer>
