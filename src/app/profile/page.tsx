@@ -15,9 +15,14 @@ import { SiteIdentity } from '@/lib/data'
 interface ProfileProps {
   initialData?: SiteIdentity
   projectsCount?: number
+  hideDesktopPortrait?: boolean
 }
 
-export default function Profile({ initialData, projectsCount }: ProfileProps) {
+export default function Profile({
+  initialData,
+  projectsCount,
+  hideDesktopPortrait = false,
+}: ProfileProps) {
   const [displayName, setDisplayName] = useState<string>(
     initialData?.displayName || '',
   )
@@ -59,7 +64,7 @@ export default function Profile({ initialData, projectsCount }: ProfileProps) {
 
   return (
     <div id="profile" className="scroll-mt-16">
-      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-5 [@media(max-height:740px)]:pt-3 pb-20 md:pt-6 md:pb-0 overflow-hidden bg-[#6d6c65] md:bg-transparent">
+      <section className="relative -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-8 md:px-0 min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-5 [@media(max-height:740px)]:pt-3 pb-20 md:pt-6 md:pb-0 overflow-hidden md:overflow-visible bg-[#6d6c65] md:bg-transparent">
         {/* Phone & Small Foldable (< 768px) Full-Bleed Studio Photo Background */}
         <div
           aria-hidden="true"
@@ -86,11 +91,21 @@ export default function Profile({ initialData, projectsCount }: ProfileProps) {
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-black/55" />
         </div>
 
-        <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch md:items-end">
+        <div
+          className={
+            hideDesktopPortrait
+              ? 'relative z-10 flex-1 flex items-stretch gap-6 xl:gap-8'
+              : 'relative z-10 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch md:items-end'
+          }
+        >
           {/* Editorial Left Vertical Rail (Desktop XL) */}
           <div
             aria-hidden="true"
-            className="hidden xl:flex xl:col-span-1 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground/70 select-none"
+            className={
+              hideDesktopPortrait
+                ? 'hidden xl:flex shrink-0 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground/70 select-none'
+                : 'hidden xl:flex xl:col-span-1 flex-col items-center justify-between self-stretch py-6 pb-12 text-[11px] font-medium tracking-[0.22em] uppercase text-muted-foreground/70 select-none'
+            }
           >
             <span className="[writing-mode:vertical-rl] rotate-180">
               Frontend Engineer
@@ -102,7 +117,13 @@ export default function Profile({ initialData, projectsCount }: ProfileProps) {
           </div>
 
           {/* Editorial Content Column */}
-          <div className="md:col-span-6 lg:col-span-5 xl:col-span-5 relative z-10 flex flex-col items-center text-center md:items-start md:text-left justify-between self-stretch md:pt-10 md:pb-12">
+          <div
+            className={
+              hideDesktopPortrait
+                ? 'flex-1 min-w-0 relative z-10 flex flex-col items-center text-center md:items-start md:text-left justify-between self-stretch md:pt-10 md:pb-12'
+                : 'md:col-span-6 lg:col-span-5 xl:col-span-5 relative z-10 flex flex-col items-center text-center md:items-start md:text-left justify-between self-stretch md:pt-10 md:pb-12'
+            }
+          >
             {/* Top Group on Phone (Hello -> Bio -> Metrics); Full-height distributed on Tablet & Desktop */}
             <div className="w-full flex flex-col items-center md:items-start gap-3.5 [@media(max-height:740px)]:gap-2.5 md:gap-0 md:flex-1 md:justify-between">
               {/* Compact Metrics (Phone: below bio description; Tablet & Desktop: top-left) */}
@@ -282,38 +303,38 @@ export default function Profile({ initialData, projectsCount }: ProfileProps) {
             </FadeContent>
           </div>
 
-          {/* Tablet & Desktop Oversized Transparent Cutout Portrait Column */}
-          <div className="hidden md:flex md:col-span-6 lg:col-span-7 xl:col-span-6 justify-end self-end w-full">
-            <FadeContent
-              yOffset={16}
-              duration={1500}
-              easing="cubic-bezier(0.25, 0.46, 0.45, 0.94)"
-              initialOpacity={0}
-              delay={1000}
-              className="w-full flex justify-end"
-            >
-              <div className="relative md:w-[400px] lg:w-[530px] xl:w-auto xl:h-[calc(100svh-7.5rem)] xl:max-h-[660px] xl:min-h-[540px] aspect-[1024/974] shrink-0">
-                {/* Soft editorial backdrop glow */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-8 bottom-2 top-8 rounded-full bg-muted/80 dark:bg-muted/35 blur-2xl -z-10 pointer-events-none"
-                />
-                <Image
-                  src={KevinCutout}
-                  alt={displayName || 'Kevin Kantona'}
-                  fill
-                  sizes="(min-width: 1280px) 680px, (min-width: 1024px) 530px, 400px"
-                  className="object-contain object-bottom select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.08)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.4)]"
-                  priority
-                />
-                {/* Seamless bottom fade into canvas */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
-                />
-              </div>
-            </FadeContent>
-          </div>
+          {/* Standalone Desktop Portrait (only rendered when /profile is visited directly) */}
+          {!hideDesktopPortrait && (
+            <div className="hidden md:flex md:col-span-6 lg:col-span-7 xl:col-span-6 justify-end self-end w-full">
+              <FadeContent
+                yOffset={16}
+                duration={1500}
+                easing="cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+                initialOpacity={0}
+                delay={1000}
+                className="w-full flex justify-end"
+              >
+                <div className="relative md:w-[400px] lg:w-[530px] xl:w-auto xl:h-[calc(100svh-7.5rem)] xl:max-h-[660px] xl:min-h-[540px] aspect-[1024/974] shrink-0">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-8 bottom-2 top-8 rounded-full bg-muted/80 dark:bg-muted/35 blur-2xl -z-10 pointer-events-none"
+                  />
+                  <Image
+                    src={KevinCutout}
+                    alt={displayName || 'Kevin Kantona'}
+                    fill
+                    sizes="(min-width: 1280px) 680px, (min-width: 1024px) 530px, 400px"
+                    className="object-contain object-bottom select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.08)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.4)]"
+                    priority
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
+                  />
+                </div>
+              </FadeContent>
+            </div>
+          )}
         </div>
       </section>
     </div>
