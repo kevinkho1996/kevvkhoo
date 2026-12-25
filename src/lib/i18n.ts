@@ -67,8 +67,14 @@ export const TRANSLATIONS = {
       title: 'Latest Works',
       description:
         'Selected web and mobile projects built with a focus on performance, usability, and clean engineering.',
+      allEyebrow: 'Archive',
+      allTitle: 'All Projects',
+      allDescription:
+        'A complete collection of web and mobile projects built with a focus on performance, usability, and clean engineering.',
       singular: 'project',
       plural: 'projects',
+      viewAll: 'View All Projects',
+      backToHome: 'Back to Home',
       empty: 'No projects published yet. Check back soon!',
     },
     skills: {
@@ -197,8 +203,14 @@ export const TRANSLATIONS = {
       title: 'Proyek Terbaru',
       description:
         'Beberapa proyek web dan mobile yang pernah saya kerjakan.',
+      allEyebrow: 'Arsip',
+      allTitle: 'Semua Proyek',
+      allDescription:
+        'Daftar lengkap proyek web dan mobile yang pernah saya kerjakan.',
       singular: 'proyek',
       plural: 'proyek',
+      viewAll: 'Lihat Semua Proyek',
+      backToHome: 'Kembali ke Beranda',
       empty: 'Belum ada proyek yang ditampilkan.',
     },
     skills: {

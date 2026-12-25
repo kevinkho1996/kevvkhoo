@@ -1,8 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { db } from '@/lib/firebase'
-import { collection, onSnapshot } from 'firebase/firestore'
 import { Skill } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
@@ -19,20 +17,34 @@ export default function Skills({ initialData }: SkillsProps) {
   const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
-    const q = collection(db, 'portfolio_skills')
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedSkills = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        name: doc.data().name as string,
-      }))
+    if (initialData !== undefined) return
 
-      fetchedSkills.sort((a, b) => a.name.localeCompare(b.name))
-      setSkills(fetchedSkills)
-      setLoading(false)
+    let unsubscribe: (() => void) | undefined
+    let cancelled = false
+
+    void Promise.all([
+      import('@/lib/firebase'),
+      import('firebase/firestore'),
+    ]).then(([{ db }, { collection, onSnapshot }]) => {
+      if (cancelled) return
+      const q = collection(db, 'portfolio_skills')
+      unsubscribe = onSnapshot(q, (snapshot) => {
+        const fetchedSkills = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name as string,
+        }))
+
+        fetchedSkills.sort((a, b) => a.name.localeCompare(b.name))
+        setSkills(fetchedSkills)
+        setLoading(false)
+      })
     })
 
-    return () => unsubscribe()
-  }, [])
+    return () => {
+      cancelled = true
+      unsubscribe?.()
+    }
+  }, [initialData])
 
   return (
     <div>

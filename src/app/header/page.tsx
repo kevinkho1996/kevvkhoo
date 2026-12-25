@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/components/language-provider'
 
 export default function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const { locale, setLocale, t } = useLanguage()
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
@@ -42,6 +43,10 @@ export default function Header() {
 
   useEffect(() => {
     if (pathname?.startsWith('/admin')) return
+    if (pathname?.startsWith('/projects')) {
+      setActiveSection('projects')
+      return
+    }
 
     const sectionIds = ['profile', 'about', 'projects', 'skills', 'contacts']
     const elements = sectionIds
@@ -74,6 +79,16 @@ export default function Header() {
 
   const handleScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault()
+
+    if (pathname !== '/') {
+      if (targetId === 'projects' && pathname === '/projects') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+      router.push(targetId === 'profile' ? '/' : `/#${targetId}`)
+      return
+    }
+
     if (targetId === 'profile') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       setActiveSection('profile')
@@ -86,6 +101,9 @@ export default function Header() {
       setActiveSection(targetId)
     }
   }
+
+  const getSectionHref = (targetId: string) =>
+    pathname === '/' ? `#${targetId}` : `/#${targetId}`
 
   return (
     <>
@@ -106,9 +124,12 @@ export default function Header() {
               type="button"
               onClick={(e) => handleScroll(e, 'profile')}
               className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-              aria-label="Scroll to top"
+              aria-label="Kevin Kantona — scroll to top"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background text-sm font-semibold tracking-tight transition-transform duration-200 group-hover:scale-105"
+              >
                 K
               </span>
               <span className="font-semibold text-sm sm:text-base tracking-tight text-foreground">
@@ -125,7 +146,7 @@ export default function Header() {
                 return (
                   <a
                     key={item.id}
-                    href={`#${item.id}`}
+                    href={getSectionHref(item.id)}
                     onClick={(e) => handleScroll(e, item.id)}
                     className={cn(
                       'text-sm transition-colors cursor-pointer py-1 relative',
@@ -183,7 +204,7 @@ export default function Header() {
             </div>
 
             <a
-              href="#contacts"
+              href={getSectionHref('contacts')}
               onClick={(e) => handleScroll(e, 'contacts')}
               className="group inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors cursor-pointer px-1 py-1 whitespace-nowrap"
             >
@@ -205,7 +226,7 @@ export default function Header() {
             return (
               <a
                 key={item.id}
-                href={`#${item.id}`}
+                href={getSectionHref(item.id)}
                 onClick={(e) => handleScroll(e, item.id)}
                 className={cn(
                   'px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',

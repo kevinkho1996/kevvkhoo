@@ -10,6 +10,7 @@ interface SectionHeaderProps {
   description?: string
   rightSlot?: ReactNode
   align?: 'left' | 'center'
+  as?: 'h1' | 'h2'
   className?: string
   titleClassName?: string
 }
@@ -20,9 +21,11 @@ export default function SectionHeader({
   description,
   rightSlot,
   align = 'left',
+  as = 'h2',
   className,
   titleClassName,
 }: SectionHeaderProps) {
+  const HeadingTag = as
   return (
     <FadeContent
       yOffset={20}
@@ -50,14 +53,14 @@ export default function SectionHeader({
               <span>{eyebrow}</span>
             </div>
           )}
-          <h2
+          <HeadingTag
             className={cn(
               'text-3xl font-bold tracking-tight text-foreground',
               titleClassName,
             )}
           >
             {title}
-          </h2>
+          </HeadingTag>
           {description && (
             <p className="max-w-xl text-sm md:text-base text-muted-foreground leading-relaxed">
               {description}

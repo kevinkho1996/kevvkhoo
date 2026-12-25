@@ -10,8 +10,6 @@ import {
   Linkedin,
   MapPin,
 } from 'lucide-react'
-import { db } from '@/lib/firebase'
-import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
@@ -44,6 +42,10 @@ export default function About({ initialData }: AboutProps) {
 
     const fetchIdentity = async () => {
       try {
+        const [{ db }, { doc, getDoc }] = await Promise.all([
+          import('@/lib/firebase'),
+          import('firebase/firestore'),
+        ])
         const docSnap = await getDoc(doc(db, 'site_config', 'identity'))
 
         if (docSnap.exists()) {
@@ -168,34 +170,36 @@ export default function About({ initialData }: AboutProps) {
                   <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground mr-1">
                     {t.about.letsConnect}
                   </span>
-                  <a
-                    href="https://www.linkedin.com/in/kevinkantona/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
                   >
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
+                    <a
+                      href="https://www.linkedin.com/in/kevinkantona/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
                     >
                       <Linkedin className="h-4 w-4" />
-                    </Button>
-                  </a>
-                  <a
-                    href="https://github.com/kevinkho1996"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
                   >
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
+                    <a
+                      href="https://github.com/kevinkho1996"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub"
                     >
                       <Github className="h-4 w-4" />
-                    </Button>
-                  </a>
+                    </a>
+                  </Button>
                 </div>
               </div>
             </CardContent>
