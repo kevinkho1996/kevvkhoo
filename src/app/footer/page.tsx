@@ -75,46 +75,37 @@ export default function Footer() {
             ))}
           </nav>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="https://kevinkantona.com"
-              className="text-xl sm:text-2xl font-light tracking-tight text-background hover:text-background/85 transition-colors"
+          <div className="flex items-center gap-1.5">
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
             >
-              kevinkantona.com
-            </a>
-
-            <div className="flex items-center gap-1.5">
-              <Button
-                asChild
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
+              <a
+                href="https://github.com/kevinkho1996"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
               >
-                <a
-                  href="https://github.com/kevinkho1996"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                >
-                  <Github className="h-4 w-4" />
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
+                <Github aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-full text-background/75 hover:text-background hover:bg-background/10 cursor-pointer"
+            >
+              <a
+                href="https://linkedin.com/in/kevinkantona"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
               >
-                <a
-                  href="https://linkedin.com/in/kevinkantona"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </a>
-              </Button>
-            </div>
+                <Linkedin aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </Button>
           </div>
         </div>
 

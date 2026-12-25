@@ -97,7 +97,7 @@ function ProjectPreview({
             <span className="h-2 w-2 rounded-full bg-border" />
             <span className="h-2 w-2 rounded-full bg-border" />
             {hostname && (
-              <span className="ml-2 text-[10px] text-muted-foreground/80 truncate">
+              <span className="ml-2 text-[10px] text-muted-foreground truncate">
                 {hostname}
               </span>
             )}
@@ -255,7 +255,7 @@ export default function ProjectsSection({
                             {project.title}
                           </CardHeading>
                           {project.date && (
-                            <span className="text-[11px] text-muted-foreground/80 shrink-0">
+                            <span className="text-[11px] text-muted-foreground shrink-0">
                               · {project.date}
                             </span>
                           )}

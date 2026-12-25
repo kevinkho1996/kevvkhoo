@@ -96,7 +96,7 @@ export default function Skills({ initialData }: SkillsProps) {
                         <p className="text-sm font-medium text-foreground truncate">
                           {skill.name}
                         </p>
-                        <span className="text-[11px] font-mono tabular-nums text-muted-foreground/55 group-hover:text-muted-foreground transition-colors shrink-0">
+                        <span className="text-[11px] font-mono tabular-nums text-muted-foreground group-hover:text-foreground transition-colors shrink-0">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                       </div>

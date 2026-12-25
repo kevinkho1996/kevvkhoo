@@ -182,7 +182,7 @@ export default function About({ initialData }: AboutProps) {
                       rel="noopener noreferrer"
                       aria-label="LinkedIn"
                     >
-                      <Linkedin className="h-4 w-4" />
+                      <Linkedin aria-hidden="true" className="h-4 w-4" />
                     </a>
                   </Button>
                   <Button
@@ -197,7 +197,7 @@ export default function About({ initialData }: AboutProps) {
                       rel="noopener noreferrer"
                       aria-label="GitHub"
                     >
-                      <Github className="h-4 w-4" />
+                      <Github aria-hidden="true" className="h-4 w-4" />
                     </a>
                   </Button>
                 </div>
