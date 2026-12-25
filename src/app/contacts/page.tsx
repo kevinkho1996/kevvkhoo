@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
   Gauge,
@@ -12,8 +11,6 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { db } from '@/lib/firebase'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
 import TypewriterText from '@/components/TypewriterText/TypewriterText'
@@ -27,8 +24,17 @@ const PILLAR_ICONS = {
 
 export default function Contacts() {
   const { locale, t } = useLanguage()
-  const prefersReducedMotion = useReducedMotion()
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const nameInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mq.matches)
+    const onChange = (e: MediaQueryListEvent) =>
+      setPrefersReducedMotion(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
   const [bannerIndex, setBannerIndex] = useState(0)
   const [activePhase, setActivePhase] = useState<
     'typing-title' | 'typing-desc' | 'holding' | 'deleting-desc'
@@ -166,6 +172,12 @@ export default function Contacts() {
     setStatus(null)
 
     try {
+      const [{ app }, { getFirestore, collection, addDoc, serverTimestamp }] =
+        await Promise.all([
+          import('@/lib/firebase-app'),
+          import('firebase/firestore'),
+        ])
+      const db = getFirestore(app)
       await addDoc(collection(db, 'client_messages'), {
         ...form,
         createdAt: serverTimestamp(),
@@ -201,16 +213,7 @@ export default function Contacts() {
       >
         {/* High-Contrast Editorial CTA Banner */}
         <FadeContent yOffset={24} duration={650} threshold={0.1}>
-          <div className="relative overflow-hidden rounded-3xl bg-foreground text-background px-6 py-10 sm:px-10 sm:py-12 md:px-12 md:py-14">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-background/10 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-background/5 blur-3xl"
-            />
-
+          <div className="relative overflow-hidden rounded-3xl bg-foreground text-background px-6 py-10 sm:px-10 sm:py-12 md:px-12 md:py-14 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.04),transparent_50%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(0,0,0,0.03),transparent_50%)]">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-background/65">
@@ -253,7 +256,7 @@ export default function Contacts() {
                 <Button
                   asChild
                   variant="outline"
-                  className="rounded-full px-6 border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background cursor-pointer"
+                  className="rounded-full px-6 border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background dark:border-background/25 dark:bg-transparent dark:text-background dark:hover:bg-background/10 dark:hover:text-background cursor-pointer"
                 >
                   <a
                     href="https://www.linkedin.com/in/kevinkantona/"

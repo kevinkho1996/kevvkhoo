@@ -1,8 +1,7 @@
 'use client'
-import { useEffect, useState, useRef, useMemo } from 'react'
-import { motion, HTMLMotionProps } from 'framer-motion'
+import React, { useEffect, useState, useRef, useMemo } from 'react'
 
-interface DecryptedTextProps extends HTMLMotionProps<'span'> {
+interface DecryptedTextProps extends React.HTMLAttributes<HTMLSpanElement> {
   text: string
   speed?: number
   maxIterations?: number
@@ -257,7 +256,7 @@ export default function DecryptedText({
     (sequential && (revealDirection === 'start' || revealDirection === 'end'))
 
   return (
-    <motion.span
+    <span
       ref={containerRef}
       className={`relative inline-grid whitespace-pre-wrap ${parentClassName}`}
       {...hoverProps}
@@ -310,6 +309,6 @@ export default function DecryptedText({
           })
         )}
       </span>
-    </motion.span>
+    </span>
   )
 }

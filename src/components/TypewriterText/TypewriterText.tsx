@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 interface TypewriterTextProps {
@@ -48,8 +47,8 @@ export default function TypewriterText({
   cursorClassName,
 }: TypewriterTextProps) {
   const containerRef = useRef<HTMLSpanElement | null>(null)
-  const isInView = useInView(containerRef, { once: true, amount: 0.25 })
-  const prefersReducedMotion = useReducedMotion()
+  const [isInView, setIsInView] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
   const [displayed, setDisplayed] = useState<string>('')
   const displayedRef = useRef<string>('')
@@ -58,6 +57,33 @@ export default function TypewriterText({
   useEffect(() => {
     onCompleteRef.current = onComplete
   }, [onComplete])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mq.matches)
+    const onChange = (e: MediaQueryListEvent) =>
+      setPrefersReducedMotion(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (isInView) return
+    const el = containerRef.current
+    if (!el) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [isInView])
 
   const updateDisplayed = (next: string) => {
     if (displayedRef.current === next) return
@@ -228,17 +254,10 @@ export default function TypewriterText({
       <span aria-hidden="true" className="col-start-1 row-start-1">
         {visibleText}
         {showCursor && !prefersReducedMotion && (
-          <motion.span
+          <span
             aria-hidden="true"
-            animate={{ opacity: [1, 1, 0, 0] }}
-            transition={{
-              duration: 0.9,
-              repeat: Infinity,
-              times: [0, 0.45, 0.5, 0.95],
-              ease: 'linear',
-            }}
             className={cn(
-              'inline-block w-[2px] h-[0.88em] align-[-0.08em] ml-1 rounded-full bg-current',
+              'inline-block w-[2px] h-[0.88em] align-[-0.08em] ml-1 rounded-full bg-current animate-typewriter-cursor',
               cursorClassName,
             )}
           />

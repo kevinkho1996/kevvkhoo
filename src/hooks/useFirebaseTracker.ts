@@ -1,20 +1,30 @@
-'use client';
+'use client'
 
-import { useCallback } from 'react';
-import { analytics } from '@/lib/firebase';
-import { logEvent } from 'firebase/analytics';
+import { useCallback } from 'react'
 
 export const useFirebaseTracker = () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const trackEvent = useCallback((eventName: string, eventParams?: Record<string, any>) => {
-    if (analytics) {
-      logEvent(analytics, eventName, eventParams);
-    }
-  }, []);
+  const trackEvent = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (eventName: string, eventParams?: Record<string, any>) => {
+      void Promise.all([
+        import('@/lib/firebase-analytics'),
+        import('firebase/analytics'),
+      ]).then(async ([{ getFirebaseAnalytics }, { logEvent }]) => {
+        const analytics = await getFirebaseAnalytics()
+        if (analytics) {
+          logEvent(analytics, eventName, eventParams)
+        }
+      })
+    },
+    [],
+  )
 
-  const trackButtonClick = useCallback((buttonName: string) => {
-    trackEvent('button_click', { button_name: buttonName });
-  }, [trackEvent]);
+  const trackButtonClick = useCallback(
+    (buttonName: string) => {
+      trackEvent('button_click', { button_name: buttonName })
+    },
+    [trackEvent],
+  )
 
-  return { trackEvent, trackButtonClick };
-};
+  return { trackEvent, trackButtonClick }
+}

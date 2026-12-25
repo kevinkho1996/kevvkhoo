@@ -25,6 +25,27 @@ export interface Skill {
 }
 
 /**
+ * Fetches all published portfolio projects (on the server).
+ */
+export async function getProjects(): Promise<Project[]> {
+  try {
+    const projectsSnap = await getDocs(
+      query(collection(db, 'portfolio_projects')),
+    )
+    const projects = projectsSnap.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as Project[]
+
+    projects.sort((a, b) => a.title.localeCompare(b.title))
+    return projects
+  } catch (error) {
+    console.error('Error fetching projects:', error)
+    return []
+  }
+}
+
+/**
  * Fetches all necessary data for the home page in one go (on the server).
  */
 export async function getHomePageData() {

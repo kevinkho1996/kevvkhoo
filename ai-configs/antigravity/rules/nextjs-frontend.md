@@ -103,3 +103,8 @@ Rules:
   `self_error_log(description="<what went wrong & why>", category="code_error", project="<project>")`
 - **At session end** (after non-trivial tasks):
   `self_reflect(reflection="<what worked well and what to improve next time>", task_summary="<brief summary>", project="<project>")`
+
+## 6. Git rules
+
+- Always check branch main before start coding and before PR/MR. Rebase / Pull origin if neccessary
+- Verify that the branch main is up-to-date

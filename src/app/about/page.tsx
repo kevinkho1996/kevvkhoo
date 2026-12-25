@@ -10,8 +10,6 @@ import {
   Linkedin,
   MapPin,
 } from 'lucide-react'
-import { db } from '@/lib/firebase'
-import { doc, getDoc } from 'firebase/firestore'
 import { SiteIdentity } from '@/lib/data'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
@@ -44,6 +42,10 @@ export default function About({ initialData }: AboutProps) {
 
     const fetchIdentity = async () => {
       try {
+        const [{ db }, { doc, getDoc }] = await Promise.all([
+          import('@/lib/firebase'),
+          import('firebase/firestore'),
+        ])
         const docSnap = await getDoc(doc(db, 'site_config', 'identity'))
 
         if (docSnap.exists()) {

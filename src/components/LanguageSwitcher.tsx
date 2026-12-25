@@ -1,6 +1,5 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
 import { useLanguage } from '@/components/language-provider'
 import { Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -24,7 +23,6 @@ export default function LanguageSwitcher({
   className,
 }: LanguageSwitcherProps) {
   const { locale, setLocale } = useLanguage()
-  const prefersReducedMotion = useReducedMotion()
 
   const isGlass = variant === 'glass'
 
@@ -41,22 +39,11 @@ export default function LanguageSwitcher({
       )}
     >
       {/* Single persistent sliding thumb for clean horizontal motion without layout distortion */}
-      <motion.span
+      <span
         aria-hidden="true"
-        initial={false}
-        animate={{ x: locale === 'en' ? '0%' : '100%' }}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : {
-                type: 'spring',
-                stiffness: 420,
-                damping: 34,
-                mass: 0.8,
-              }
-        }
         className={cn(
-          'pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full shadow-xs z-0',
+          'pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full shadow-xs z-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          locale === 'en' ? 'translate-x-0' : 'translate-x-full',
           isGlass ? 'bg-white' : 'bg-foreground',
         )}
       />

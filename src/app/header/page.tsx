@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/components/language-provider'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 export default function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const { t } = useLanguage()
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
@@ -42,6 +43,10 @@ export default function Header() {
 
   useEffect(() => {
     if (pathname?.startsWith('/admin')) return
+    if (pathname?.startsWith('/projects')) {
+      setActiveSection('projects')
+      return
+    }
 
     const sectionIds = ['profile', 'about', 'projects', 'skills', 'contacts']
     const elements = sectionIds
@@ -74,6 +79,16 @@ export default function Header() {
 
   const handleScroll = (e: React.MouseEvent, targetId: string) => {
     e.preventDefault()
+
+    if (pathname !== '/') {
+      if (targetId === 'projects' && pathname === '/projects') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+      router.push(targetId === 'profile' ? '/' : `/#${targetId}`)
+      return
+    }
+
     if (targetId === 'profile') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       setActiveSection('profile')
@@ -86,6 +101,9 @@ export default function Header() {
       setActiveSection(targetId)
     }
   }
+
+  const getSectionHref = (targetId: string) =>
+    pathname === '/' ? `#${targetId}` : `/#${targetId}`
 
   return (
     <>
@@ -128,7 +146,7 @@ export default function Header() {
                 return (
                   <a
                     key={item.id}
-                    href={`#${item.id}`}
+                    href={getSectionHref(item.id)}
                     onClick={(e) => handleScroll(e, item.id)}
                     className={cn(
                       'text-sm transition-colors cursor-pointer py-1 relative',
@@ -168,7 +186,7 @@ export default function Header() {
             return (
               <a
                 key={item.id}
-                href={`#${item.id}`}
+                href={getSectionHref(item.id)}
                 onClick={(e) => handleScroll(e, item.id)}
                 className={cn(
                   'px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
