@@ -142,6 +142,47 @@
   animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes hero-portrait-enter {
+  from {
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-bg-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-veil-reveal {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-hero-portrait {
+  animation: hero-portrait-enter 1400ms cubic-bezier(0.22, 1, 0.36, 1) 350ms
+    both;
+}
+
+.animate-hero-bg-zoom {
+  animation: hero-bg-settle 1500ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
+}
+
+.animate-hero-veil {
+  opacity: 0;
+  animation: hero-veil-reveal 1400ms cubic-bezier(0.4, 0, 0.2, 1) 350ms both;
+}
+
 @keyframes typewriter-cursor {
   0%,
   45% {
@@ -162,6 +203,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-rise,
+  .animate-hero-portrait,
+  .animate-hero-bg-zoom,
+  .animate-hero-veil,
   .animate-typewriter-cursor {
     animation: none;
   }

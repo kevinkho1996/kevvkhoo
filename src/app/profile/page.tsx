@@ -99,7 +99,7 @@ export default function Profile({
           aria-hidden="true"
           className="md:hidden absolute inset-0 z-0 pointer-events-none"
         >
-          <div className="relative h-full w-full">
+          <div className="relative h-full w-full animate-hero-bg-zoom">
             <picture>
               <source
                 media="(max-width: 767px)"
@@ -117,6 +117,8 @@ export default function Profile({
               />
             </picture>
           </div>
+          {/* LCP-safe editorial fade-in veil matching studio backdrop */}
+          <div className="absolute inset-0 bg-[#6d6c65] animate-hero-veil" />
           {/* Soft editorial top & bottom legibility scrims keeping subject crisp */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-black/55" />
         </div>
@@ -327,7 +329,7 @@ export default function Profile({
           {/* Standalone Desktop Portrait (only rendered when /profile is visited directly) */}
           {!hideDesktopPortrait && cutoutImgProps && (
             <div className="hidden md:flex md:col-span-6 lg:col-span-7 xl:col-span-6 justify-end self-end w-full">
-              <div className="w-full flex justify-end animate-hero-rise">
+              <div className="w-full flex justify-end animate-hero-portrait">
                 <div className="relative md:w-[400px] lg:w-[530px] xl:w-auto xl:h-[calc(100svh-7.5rem)] xl:max-h-[660px] xl:min-h-[540px] aspect-[1024/974] shrink-0">
                   <div
                     aria-hidden="true"
@@ -352,6 +354,10 @@ export default function Profile({
                   <div
                     aria-hidden="true"
                     className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-4 bg-background pointer-events-none animate-hero-veil"
                   />
                 </div>
               </div>
