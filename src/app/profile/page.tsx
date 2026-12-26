@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { getImageProps } from 'next/image'
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import KevinCutout from '@/components/images/profile-cutout.png'
 import KevinMobileBg from '@/components/images/profile-mobile-bg.jpg'
@@ -255,20 +255,6 @@ export default function Profile({
                         <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                       </a>
                     </Button>
-                    <Button
-                      asChild
-                      variant="outline"
-                      className="rounded-full px-6 cursor-pointer"
-                    >
-                      <a
-                        href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Download aria-hidden="true" className="h-4 w-4" />
-                        <span>{t.hero.downloadCv}</span>
-                      </a>
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -303,23 +289,6 @@ export default function Profile({
                       aria-hidden="true"
                       className="h-3.5 w-3.5 sm:h-4 sm:w-4"
                     />
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-black/35 text-white border-white/30 backdrop-blur-md hover:bg-black/50 hover:text-white dark:bg-black/35 dark:text-white dark:border-white/30 dark:hover:bg-black/50 cursor-pointer"
-                >
-                  <a
-                    href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Download
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                    />
-                    <span>{t.hero.downloadCv}</span>
                   </a>
                 </Button>
               </div>
