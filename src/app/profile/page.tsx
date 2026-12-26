@@ -26,9 +26,7 @@ export default function Profile({
   hideDesktopPortrait = false,
 }: ProfileProps) {
   const { t } = useLanguage()
-  const [displayName, setDisplayName] = useState<string>(
-    initialData?.displayName || '',
-  )
+  const [fetchedDisplayName, setFetchedDisplayName] = useState<string>('')
   const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
@@ -42,13 +40,13 @@ export default function Profile({
         ])
         const docSnap = await getDoc(doc(db, 'site_config', 'identity'))
         if (docSnap.exists() && docSnap.data().displayName) {
-          setDisplayName(docSnap.data().displayName)
+          setFetchedDisplayName(docSnap.data().displayName)
         } else {
-          setDisplayName('Kevin Kantona')
+          setFetchedDisplayName('Kevin Kantona')
         }
       } catch (error) {
         console.error('Error fetching displayName:', error)
-        setDisplayName('Kevin Kantona')
+        setFetchedDisplayName('Kevin Kantona')
       } finally {
         setLoading(false)
       }
@@ -56,6 +54,12 @@ export default function Profile({
 
     fetchIdentity()
   }, [initialData])
+
+  const isLoading = !initialData && loading
+  const displayName =
+    initialData?.displayName ||
+    fetchedDisplayName ||
+    (isLoading ? '' : 'Kevin Kantona')
 
   const handleScrollToAbout = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -192,7 +196,7 @@ export default function Profile({
                       {t.hero.greeting}
                     </h1>
                     <div className="min-h-[24px] flex items-center justify-center md:justify-start gap-2.5 md:gap-0">
-                      {loading ? (
+                      {isLoading ? (
                         <div className="h-6 w-48 bg-white/20 md:bg-muted/60 rounded animate-pulse" />
                       ) : (
                         <>
@@ -245,7 +249,10 @@ export default function Profile({
                 {/* Tablet & Desktop Primary Actions */}
                 <div className="hidden md:block animate-hero-rise">
                   <div className="flex flex-wrap items-center gap-3 pt-3">
-                    <Button asChild className="rounded-full px-6 cursor-pointer">
+                    <Button
+                      asChild
+                      className="rounded-full px-6 cursor-pointer"
+                    >
                       <a
                         href="https://www.linkedin.com/in/kevinkantona/"
                         target="_blank"

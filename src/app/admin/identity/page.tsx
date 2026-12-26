@@ -4,6 +4,7 @@ import React, { useContext, useState, useEffect } from 'react'
 import { AdminHeader } from '../components/AdminHeader'
 import { AdminContext } from '../AdminLayoutWrapper'
 import { db } from '@/lib/firebase'
+import { revalidatePortfolioPaths } from '@/lib/revalidate'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 
 export default function IdentityProfilePage() {
@@ -75,11 +76,19 @@ export default function IdentityProfilePage() {
         { merge: true },
       )
 
+      const revalidated = await revalidatePortfolioPaths(['/'])
       setOriginalData({ displayName, bio, bioId })
-      setMessage({ type: 'success', text: 'Profile updated successfully!' })
 
-      // Auto dismiss success message
-      setTimeout(() => setMessage(null), 3000)
+      if (revalidated) {
+        setMessage({ type: 'success', text: 'Profile updated successfully!' })
+        // Auto dismiss success message
+        setTimeout(() => setMessage(null), 3000)
+      } else {
+        setMessage({
+          type: 'error',
+          text: 'Profile saved, but live cache refresh failed. Updates may take up to an hour to appear.',
+        })
+      }
     } catch (error) {
       console.error('Error saving identity:', error)
       setMessage({
