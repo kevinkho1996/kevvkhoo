@@ -39,7 +39,7 @@ export default async function Home() {
           {/* Right sticky cutout portrait column (Tablet & Desktop >= 768px) */}
           <div className="hidden md:block self-stretch pointer-events-none">
             <div className="sticky top-16 h-[calc(100svh-4rem)] flex items-end justify-end">
-              <div className="w-full flex justify-end animate-hero-rise">
+              <div className="w-full flex justify-end animate-hero-portrait">
                 <div className="relative md:w-[400px] lg:w-[530px] xl:w-auto xl:h-[calc(100svh-7.5rem)] xl:max-h-[660px] xl:min-h-[540px] md:translate-x-8 lg:translate-x-12 xl:translate-x-24 aspect-[1024/974] shrink-0">
                   {/* Soft editorial backdrop glow */}
                   <div
@@ -66,6 +66,11 @@ export default async function Home() {
                   <div
                     aria-hidden="true"
                     className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
+                  />
+                  {/* LCP-safe editorial fade-in veil (img stays opacity: 1 from frame 0) */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-4 bg-background pointer-events-none animate-hero-veil"
                   />
                 </div>
               </div>
