@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { AdminHeader } from '../components/AdminHeader'
 import { AdminContext } from '../AdminLayoutWrapper'
 import { db } from '@/lib/firebase'
+import { revalidatePortfolioPaths } from '@/lib/revalidate'
 import {
   collection,
   onSnapshot,
@@ -66,6 +67,7 @@ export default function TechMatrixPage() {
         name: trimmedName,
         createdAt: new Date().toISOString(),
       })
+      await revalidatePortfolioPaths(['/'])
       setNewSkillName('')
     } catch (err) {
       console.error('Error adding skill:', err)
@@ -78,6 +80,7 @@ export default function TechMatrixPage() {
   const handleDeleteSkill = async (id: string) => {
     try {
       await deleteDoc(doc(db, 'portfolio_skills', id))
+      await revalidatePortfolioPaths(['/'])
     } catch (error) {
       console.error('Error deleting skill:', error)
       alert('Failed to delete skill.')
