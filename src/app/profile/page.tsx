@@ -159,7 +159,7 @@ export default function Profile({
               {/* Compact Metrics (Phone: below bio description; Tablet & Desktop: top-left) */}
               <div
                 className="order-2 md:order-1 animate-hero-rise"
-                style={{ animationDelay: '80ms' }}
+                style={{ animationDelay: '40ms' }}
               >
                 <div className="flex items-center justify-center md:justify-start gap-6 sm:gap-10 md:gap-12">
                   <div>
@@ -187,7 +187,10 @@ export default function Profile({
 
               {/* Huge Display Greeting + Intro */}
               <div className="order-1 md:order-2 space-y-2.5 [@media(max-height:740px)]:space-y-2 md:space-y-4 md:my-auto flex flex-col items-center md:items-start">
-                <div className="animate-hero-rise">
+                <div
+                  className="animate-hero-rise"
+                  style={{ animationDelay: '100ms' }}
+                >
                   <div className="space-y-1.5 md:space-y-2">
                     <h1 className="text-5xl [@media(max-height:740px)]:text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6rem] font-extralight md:font-light tracking-[-0.04em] leading-[0.95] text-white md:text-foreground drop-shadow-[0_2px_14px_rgba(0,0,0,0.25)] md:drop-shadow-none">
                       {t.hero.greeting}
@@ -246,7 +249,7 @@ export default function Profile({
                 {/* Tablet & Desktop Primary Actions */}
                 <div
                   className="hidden md:block animate-hero-rise"
-                  style={{ animationDelay: '160ms' }}
+                  style={{ animationDelay: '180ms' }}
                 >
                   <div className="flex flex-wrap items-center gap-3 pt-3">
                     <Button asChild className="rounded-full px-6 cursor-pointer">
@@ -280,7 +283,7 @@ export default function Profile({
               {/* Editorial Scroll Cue (Tablet & Desktop) */}
               <div
                 className="hidden md:block md:order-3 animate-hero-rise"
-                style={{ animationDelay: '220ms' }}
+                style={{ animationDelay: '280ms' }}
               >
                 <a
                   href="#about"
@@ -296,7 +299,7 @@ export default function Profile({
             {/* Phone-only Primary Actions (anchored cleanly at bottom over lower photo, centered) */}
             <div
               className="md:hidden w-full pt-3 animate-hero-rise"
-              style={{ animationDelay: '160ms' }}
+              style={{ animationDelay: '180ms' }}
             >
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 <Button
