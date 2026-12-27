@@ -140,8 +140,8 @@ export default function ProjectsSection({
   standalone = false,
 }: ProjectsSectionProps) {
   const { locale, t } = useLanguage()
-  const [projects, setProjects] = useState<ProjectType[]>(initialData || [])
-  const [loading, setLoading] = useState(!initialData)
+  const [fetchedProjects, setFetchedProjects] = useState<ProjectType[]>([])
+  const [loading, setLoading] = useState(initialData === undefined)
 
   useEffect(() => {
     if (initialData !== undefined) return
@@ -156,13 +156,13 @@ export default function ProjectsSection({
       if (cancelled) return
       const q = collection(db, 'portfolio_projects')
       unsubscribe = onSnapshot(q, (snapshot) => {
-        const fetchedProjects = snapshot.docs.map((doc) => ({
+        const nextProjects = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as ProjectType[]
 
-        fetchedProjects.sort((a, b) => a.title.localeCompare(b.title))
-        setProjects(fetchedProjects)
+        nextProjects.sort((a, b) => a.title.localeCompare(b.title))
+        setFetchedProjects(nextProjects)
         setLoading(false)
       })
     })
@@ -172,6 +172,9 @@ export default function ProjectsSection({
       unsubscribe?.()
     }
   }, [initialData])
+
+  const projects = initialData ?? fetchedProjects
+  const isLoading = initialData === undefined && loading
 
   const hasLimit = typeof maxItems === 'number' && maxItems > 0
   const displayedProjects = hasLimit ? projects.slice(0, maxItems) : projects
@@ -216,7 +219,7 @@ export default function ProjectsSection({
           className="mb-10"
         />
 
-        {loading && projects.length === 0 ? (
+        {isLoading && projects.length === 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
             {[1, 2, 3].map((i) => (
               <div key={i} className="space-y-3">

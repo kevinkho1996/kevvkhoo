@@ -6,6 +6,7 @@ import { Plus, List, Grid, PenLine, Trash2, X } from 'lucide-react'
 import { AdminHeader } from '../components/AdminHeader'
 import { AdminContext } from '../AdminLayoutWrapper'
 import { db } from '@/lib/firebase'
+import { revalidatePortfolioPaths } from '@/lib/revalidate'
 import {
   collection,
   onSnapshot,
@@ -81,6 +82,7 @@ export default function ProjectRegistryPage() {
           createdAt: new Date().toISOString(),
         })
       }
+      await revalidatePortfolioPaths(['/', '/projects'])
       handleCloseModal()
     } catch (error) {
       console.error('Error saving project: ', error)
@@ -120,6 +122,7 @@ export default function ProjectRegistryPage() {
     if (!projectToDelete) return
     try {
       await deleteDoc(doc(db, 'portfolio_projects', projectToDelete))
+      await revalidatePortfolioPaths(['/', '/projects'])
       setProjectToDelete(null)
     } catch (error) {
       console.error('Error deleting project: ', error)

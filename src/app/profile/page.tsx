@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { getImageProps } from 'next/image'
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import KevinCutout from '@/components/images/profile-cutout.png'
 import KevinMobileBg from '@/components/images/profile-mobile-bg.jpg'
@@ -26,9 +26,7 @@ export default function Profile({
   hideDesktopPortrait = false,
 }: ProfileProps) {
   const { t } = useLanguage()
-  const [displayName, setDisplayName] = useState<string>(
-    initialData?.displayName || '',
-  )
+  const [fetchedDisplayName, setFetchedDisplayName] = useState<string>('')
   const [loading, setLoading] = useState(!initialData)
 
   useEffect(() => {
@@ -42,13 +40,13 @@ export default function Profile({
         ])
         const docSnap = await getDoc(doc(db, 'site_config', 'identity'))
         if (docSnap.exists() && docSnap.data().displayName) {
-          setDisplayName(docSnap.data().displayName)
+          setFetchedDisplayName(docSnap.data().displayName)
         } else {
-          setDisplayName('Kevin Kantona')
+          setFetchedDisplayName('Kevin Kantona')
         }
       } catch (error) {
         console.error('Error fetching displayName:', error)
-        setDisplayName('Kevin Kantona')
+        setFetchedDisplayName('Kevin Kantona')
       } finally {
         setLoading(false)
       }
@@ -56,6 +54,12 @@ export default function Profile({
 
     fetchIdentity()
   }, [initialData])
+
+  const isLoading = !initialData && loading
+  const displayName =
+    initialData?.displayName ||
+    fetchedDisplayName ||
+    (isLoading ? '' : 'Kevin Kantona')
 
   const handleScrollToAbout = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -99,7 +103,7 @@ export default function Profile({
           aria-hidden="true"
           className="md:hidden absolute inset-0 z-0 pointer-events-none"
         >
-          <div className="relative h-full w-full animate-hero-fade">
+          <div className="relative h-full w-full animate-hero-bg-zoom">
             <picture>
               <source
                 media="(max-width: 767px)"
@@ -117,6 +121,8 @@ export default function Profile({
               />
             </picture>
           </div>
+          {/* LCP-safe editorial fade-in veil matching studio backdrop */}
+          <div className="absolute inset-0 bg-[#6d6c65] animate-hero-veil" />
           {/* Soft editorial top & bottom legibility scrims keeping subject crisp */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-black/55" />
         </div>
@@ -157,10 +163,7 @@ export default function Profile({
             {/* Top Group on Phone (Hello -> Bio -> Metrics); Full-height distributed on Tablet & Desktop */}
             <div className="w-full flex flex-col items-center md:items-start gap-3.5 [@media(max-height:740px)]:gap-2.5 md:gap-0 md:flex-1 md:justify-between">
               {/* Compact Metrics (Phone: below bio description; Tablet & Desktop: top-left) */}
-              <div
-                className="order-2 md:order-1 animate-hero-rise"
-                style={{ animationDelay: '40ms' }}
-              >
+              <div className="order-2 md:order-1 animate-hero-rise">
                 <div className="flex items-center justify-center md:justify-start gap-6 sm:gap-10 md:gap-12">
                   <div>
                     <p className="text-xl sm:text-2xl md:text-3xl font-light md:font-normal tabular-nums tracking-tight text-white md:text-foreground drop-shadow-[0_1px_8px_rgba(0,0,0,0.2)] md:drop-shadow-none">
@@ -187,16 +190,13 @@ export default function Profile({
 
               {/* Huge Display Greeting + Intro */}
               <div className="order-1 md:order-2 space-y-2.5 [@media(max-height:740px)]:space-y-2 md:space-y-4 md:my-auto flex flex-col items-center md:items-start">
-                <div
-                  className="animate-hero-rise"
-                  style={{ animationDelay: '100ms' }}
-                >
+                <div className="animate-hero-rise">
                   <div className="space-y-1.5 md:space-y-2">
                     <h1 className="text-5xl [@media(max-height:740px)]:text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6rem] font-extralight md:font-light tracking-[-0.04em] leading-[0.95] text-white md:text-foreground drop-shadow-[0_2px_14px_rgba(0,0,0,0.25)] md:drop-shadow-none">
                       {t.hero.greeting}
                     </h1>
                     <div className="min-h-[24px] flex items-center justify-center md:justify-start gap-2.5 md:gap-0">
-                      {loading ? (
+                      {isLoading ? (
                         <div className="h-6 w-48 bg-white/20 md:bg-muted/60 rounded animate-pulse" />
                       ) : (
                         <>
@@ -247,12 +247,12 @@ export default function Profile({
                 </div>
 
                 {/* Tablet & Desktop Primary Actions */}
-                <div
-                  className="hidden md:block animate-hero-rise"
-                  style={{ animationDelay: '180ms' }}
-                >
+                <div className="hidden md:block animate-hero-rise">
                   <div className="flex flex-wrap items-center gap-3 pt-3">
-                    <Button asChild className="rounded-full px-6 cursor-pointer">
+                    <Button
+                      asChild
+                      className="rounded-full px-6 cursor-pointer"
+                    >
                       <a
                         href="https://www.linkedin.com/in/kevinkantona/"
                         target="_blank"
@@ -262,29 +262,12 @@ export default function Profile({
                         <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                       </a>
                     </Button>
-                    <Button
-                      asChild
-                      variant="outline"
-                      className="rounded-full px-6 cursor-pointer"
-                    >
-                      <a
-                        href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Download aria-hidden="true" className="h-4 w-4" />
-                        <span>{t.hero.downloadCv}</span>
-                      </a>
-                    </Button>
                   </div>
                 </div>
               </div>
 
               {/* Editorial Scroll Cue (Tablet & Desktop) */}
-              <div
-                className="hidden md:block md:order-3 animate-hero-rise"
-                style={{ animationDelay: '280ms' }}
-              >
+              <div className="hidden md:block md:order-3 animate-hero-rise">
                 <a
                   href="#about"
                   onClick={handleScrollToAbout}
@@ -297,10 +280,7 @@ export default function Profile({
             </div>
 
             {/* Phone-only Primary Actions (anchored cleanly at bottom over lower photo, centered) */}
-            <div
-              className="md:hidden w-full pt-3 animate-hero-rise"
-              style={{ animationDelay: '180ms' }}
-            >
+            <div className="md:hidden w-full pt-3 animate-hero-rise">
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 <Button
                   asChild
@@ -316,23 +296,6 @@ export default function Profile({
                       aria-hidden="true"
                       className="h-3.5 w-3.5 sm:h-4 sm:w-4"
                     />
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="rounded-full px-4 sm:px-5 text-xs sm:text-sm bg-black/35 text-white border-white/30 backdrop-blur-md hover:bg-black/50 hover:text-white dark:bg-black/35 dark:text-white dark:border-white/30 dark:hover:bg-black/50 cursor-pointer"
-                >
-                  <a
-                    href="https://drive.google.com/file/d/1uHhwBb0sf5B7UV8Tns5wvPldDUQeBs8E/view?usp=sharing"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Download
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                    />
-                    <span>{t.hero.downloadCv}</span>
                   </a>
                 </Button>
               </div>
@@ -367,6 +330,10 @@ export default function Profile({
                   <div
                     aria-hidden="true"
                     className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-4 bg-background pointer-events-none animate-hero-veil"
                   />
                 </div>
               </div>

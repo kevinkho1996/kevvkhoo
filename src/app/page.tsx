@@ -67,6 +67,11 @@ export default async function Home() {
                     aria-hidden="true"
                     className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/55 to-transparent pointer-events-none"
                   />
+                  {/* LCP-safe editorial fade-in veil (img stays opacity: 1 from frame 0) */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-4 bg-background pointer-events-none animate-hero-veil"
+                  />
                 </div>
               </div>
             </div>

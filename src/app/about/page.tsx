@@ -30,10 +30,8 @@ const FACT_ICONS = {
 
 export default function About({ initialData }: AboutProps) {
   const { locale, t } = useLanguage()
-  const [bio, setBio] = useState<string>(initialData?.bio || '')
-  const [bioId, setBioId] = useState<string>(initialData?.bioId || '')
-  const [displayName, setDisplayName] = useState<string>(
-    initialData?.displayName || 'Kevin Kantona',
+  const [fetchedIdentity, setFetchedIdentity] = useState<SiteIdentity | null>(
+    null,
   )
   const [loading, setLoading] = useState(!initialData)
 
@@ -50,17 +48,25 @@ export default function About({ initialData }: AboutProps) {
 
         if (docSnap.exists()) {
           const data = docSnap.data()
-          setBio(data.bio || '')
-          setBioId(data.bioId || '')
-          if (data.displayName) {
-            setDisplayName(data.displayName)
-          }
+          setFetchedIdentity({
+            displayName: data.displayName || 'Kevin Kantona',
+            bio: data.bio || '',
+            bioId: data.bioId || '',
+          })
         } else {
-          setBio(t.about.fallbackBio)
+          setFetchedIdentity({
+            displayName: 'Kevin Kantona',
+            bio: t.about.fallbackBio,
+            bioId: '',
+          })
         }
       } catch (error) {
         console.error('Error fetching bio:', error)
-        setBio(t.about.fallbackBio)
+        setFetchedIdentity({
+          displayName: 'Kevin Kantona',
+          bio: t.about.fallbackBio,
+          bioId: '',
+        })
       } finally {
         setLoading(false)
       }
@@ -68,6 +74,12 @@ export default function About({ initialData }: AboutProps) {
 
     fetchIdentity()
   }, [initialData, t.about.fallbackBio])
+
+  const identity = initialData ?? fetchedIdentity
+  const bio = identity?.bio || ''
+  const bioId = identity?.bioId || ''
+  const displayName = identity?.displayName || 'Kevin Kantona'
+  const isLoading = !initialData && loading
 
   const handleScrollToContacts = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -111,7 +123,7 @@ export default function About({ initialData }: AboutProps) {
 
               {/* Bio from Firebase (auto-uses bioId when locale is 'id' and bioId is provided) */}
               <div className="min-h-[140px]">
-                {loading ? (
+                {isLoading ? (
                   <div className="space-y-3">
                     <div className="h-4 bg-muted/50 rounded animate-pulse w-full" />
                     <div className="h-4 bg-muted/50 rounded animate-pulse w-[90%]" />

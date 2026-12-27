@@ -13,8 +13,8 @@ interface SkillsProps {
 
 export default function Skills({ initialData }: SkillsProps) {
   const { t } = useLanguage()
-  const [skills, setSkills] = useState<Skill[]>(initialData || [])
-  const [loading, setLoading] = useState(!initialData)
+  const [fetchedSkills, setFetchedSkills] = useState<Skill[]>([])
+  const [loading, setLoading] = useState(initialData === undefined)
 
   useEffect(() => {
     if (initialData !== undefined) return
@@ -29,13 +29,13 @@ export default function Skills({ initialData }: SkillsProps) {
       if (cancelled) return
       const q = collection(db, 'portfolio_skills')
       unsubscribe = onSnapshot(q, (snapshot) => {
-        const fetchedSkills = snapshot.docs.map((doc) => ({
+        const nextSkills = snapshot.docs.map((doc) => ({
           id: doc.id,
           name: doc.data().name as string,
         }))
 
-        fetchedSkills.sort((a, b) => a.name.localeCompare(b.name))
-        setSkills(fetchedSkills)
+        nextSkills.sort((a, b) => a.name.localeCompare(b.name))
+        setFetchedSkills(nextSkills)
         setLoading(false)
       })
     })
@@ -45,6 +45,9 @@ export default function Skills({ initialData }: SkillsProps) {
       unsubscribe?.()
     }
   }, [initialData])
+
+  const skills = initialData ?? fetchedSkills
+  const isLoading = initialData === undefined && loading
 
   return (
     <div>
@@ -66,7 +69,7 @@ export default function Skills({ initialData }: SkillsProps) {
           className="mb-10"
         />
 
-        {loading && skills.length === 0 ? (
+        {isLoading && skills.length === 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
