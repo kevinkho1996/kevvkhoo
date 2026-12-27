@@ -142,6 +142,17 @@ export const TRANSLATIONS = {
         messageLabel: 'Message *',
         messagePlaceholder: 'Tell me about your project or idea...',
         requiredError: 'Please fill in all required fields.',
+        invalidEmailError: 'Please enter a valid email address.',
+        invalidNameError: 'Please enter a valid name (2–100 characters).',
+        invalidMessageError:
+          'Message must be between 10 and 3,000 characters.',
+        spamError: 'Your message was flagged by our spam filter.',
+        captchaError: 'Please complete the human verification check first.',
+        rateLimitError:
+          'Too many messages sent. Please wait a few minutes before trying again.',
+        duplicateError: 'This message was already sent recently.',
+        challengeError:
+          'Security check could not be verified. Please try submitting again.',
         successMessage:
           'Message sent successfully! I will get back to you soon.',
         errorMessage: 'Failed to send message. Please try again later.',
@@ -294,6 +305,16 @@ export const TRANSLATIONS = {
         messageLabel: 'Pesan *',
         messagePlaceholder: 'Tulis detail proyek atau pesanmu di sini...',
         requiredError: 'Nama, email, dan pesan wajib diisi ya.',
+        invalidEmailError: 'Masukkan alamat email yang valid ya.',
+        invalidNameError: 'Nama harus terdiri dari 2–100 karakter yang valid.',
+        invalidMessageError: 'Pesan harus terdiri dari 10 hingga 3.000 karakter.',
+        spamError: 'Pesan terdeteksi oleh filter anti-spam.',
+        captchaError: 'Silakan selesaikan verifikasi keamanan terlebih dahulu.',
+        rateLimitError:
+          'Terlalu banyak pesan dikirim. Tunggu beberapa menit sebelum mencoba lagi ya.',
+        duplicateError: 'Pesan yang sama baru saja terkirim.',
+        challengeError:
+          'Verifikasi keamanan gagal. Silakan coba kirim ulang ya.',
         successMessage: 'Pesan terkirim! Nanti segera saya balas.',
         errorMessage: 'Gagal mengirim pesan. Coba lagi sebentar lagi ya.',
         sending: 'Mengirim...',

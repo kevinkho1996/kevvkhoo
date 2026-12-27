@@ -7,7 +7,16 @@ import {
 } from 'firebase/auth'
 import { auth, googleProvider } from '@/lib/firebase'
 
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? ''
+const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? '').trim().toLowerCase()
+
+function isAuthorizedAdmin(user: User): boolean {
+  return Boolean(
+    ADMIN_EMAIL &&
+      user.email &&
+      user.emailVerified === true &&
+      user.email.toLowerCase() === ADMIN_EMAIL,
+  )
+}
 
 export function useAdminAuth() {
   const [user, setUser] = useState<User | null>(null)
@@ -18,7 +27,7 @@ export function useAdminAuth() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         // Authorization Check
-        if (currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        if (isAuthorizedAdmin(currentUser)) {
           setUser(currentUser)
           setError(null)
         } else {
@@ -46,7 +55,7 @@ export function useAdminAuth() {
         throw new Error('Session still active. Please refresh or logout first.')
       }
       const result = await signInWithPopup(auth, googleProvider)
-      if (result.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      if (!isAuthorizedAdmin(result.user)) {
         await signOut(auth)
         throw new Error(`Unauthorized Account`)
       }
