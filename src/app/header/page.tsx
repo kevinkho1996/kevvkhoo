@@ -13,6 +13,40 @@ export default function Header() {
   const [activeSection, setActiveSection] = useState<string>('profile')
   const [isScrolled, setIsScrolled] = useState(false)
   const [showMobileHeader, setShowMobileHeader] = useState(false)
+  const [isInputFocused, setIsInputFocused] = useState(false)
+
+  useEffect(() => {
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false
+      const tag = el.tagName
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        el.isContentEditable
+      )
+    }
+
+    let blurTimer: number | undefined
+    const onFocusIn = (e: FocusEvent) => {
+      window.clearTimeout(blurTimer)
+      if (isEditable(e.target)) setIsInputFocused(true)
+    }
+    const onFocusOut = () => {
+      window.clearTimeout(blurTimer)
+      blurTimer = window.setTimeout(() => {
+        setIsInputFocused(isEditable(document.activeElement))
+      }, 60)
+    }
+
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      window.clearTimeout(blurTimer)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
+  }, [])
 
   const navItems = [
     { id: 'about', label: t.nav.about, shortLabel: t.nav.aboutShort },
@@ -178,7 +212,12 @@ export default function Header() {
       {/* Mobile Floating Bottom Pill Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)]"
+        className={cn(
+          'md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)] transition-all duration-200',
+          isInputFocused
+            ? 'translate-y-20 opacity-0 pointer-events-none'
+            : 'translate-y-0 opacity-100 pointer-events-auto',
+        )}
       >
         <div className="flex items-center gap-1 rounded-full border border-border/80 bg-background/90 backdrop-blur-md p-1.5 shadow-lg">
           {navItems.map((item) => {

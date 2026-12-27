@@ -25,7 +25,15 @@ const PILLAR_ICONS = {
 export default function Contacts() {
   const { locale, t } = useLanguage()
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const [forceShowForm, setForceShowForm] = useState(false)
   const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const focusCleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    return () => {
+      focusCleanupRef.current?.()
+    }
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -148,13 +156,85 @@ export default function Contacts() {
   }
 
   const handleFocusForm = () => {
-    nameInputRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center',
+    const input = nameInputRef.current
+    if (!input) return
+
+    setForceShowForm(true)
+    focusCleanupRef.current?.()
+    focusCleanupRef.current = null
+
+    const isMobileOrTouch = window.matchMedia(
+      '(max-width: 767px), (pointer: coarse)',
+    ).matches
+
+    if (!isMobileOrTouch) {
+      input.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+      const timerId = window.setTimeout(() => {
+        input.focus({ preventScroll: true })
+      }, 350)
+      focusCleanupRef.current = () => window.clearTimeout(timerId)
+      return
+    }
+
+    const vv = window.visualViewport
+    const initialHeight = vv ? vv.height : window.innerHeight
+
+    // Call focus synchronously inside the click handler so iOS Safari & Android Chrome open the keyboard
+    input.focus({ preventScroll: true })
+
+    const alignAboveKeyboard = (behavior: ScrollBehavior) => {
+      if (document.activeElement !== input) return
+
+      const currentHeight = vv ? vv.height : window.innerHeight
+      const rect = input.getBoundingClientRect()
+      const docTop = rect.top + window.scrollY
+      const keyboardOpened = initialHeight - currentHeight > 100
+
+      // Keep clear of the fixed 64px top header + field label
+      const headerSafeTop = 96
+      const keyboardGap = 24
+      const desiredTop = keyboardOpened
+        ? Math.max(headerSafeTop, currentHeight - rect.height - keyboardGap)
+        : Math.max(headerSafeTop, Math.round(currentHeight * 0.35))
+
+      window.scrollTo({
+        top: Math.max(0, docTop - desiredTop),
+        behavior,
+      })
+    }
+
+    let cleanedUp = false
+    const onViewportResize = () => alignAboveKeyboard('instant')
+    const cleanup = () => {
+      if (cleanedUp) return
+      cleanedUp = true
+      vv?.removeEventListener('resize', onViewportResize)
+      window.removeEventListener('touchstart', cleanup)
+      window.cancelAnimationFrame(rafId)
+      window.clearTimeout(settleTimerId)
+      window.clearTimeout(endTimerId)
+    }
+
+    // Align after layout settles (forceShowForm removes any FadeContent translateY)
+    const rafId = window.requestAnimationFrame(() => {
+      alignAboveKeyboard('instant')
     })
-    window.setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true })
-    }, 350)
+
+    vv?.addEventListener('resize', onViewportResize, { passive: true })
+    window.addEventListener('touchstart', cleanup, { passive: true })
+
+    const settleTimerId = window.setTimeout(() => {
+      alignAboveKeyboard('instant')
+    }, 300)
+    const endTimerId = window.setTimeout(() => {
+      alignAboveKeyboard('instant')
+      cleanup()
+    }, 650)
+
+    focusCleanupRef.current = cleanup
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -320,6 +400,7 @@ export default function Contacts() {
               duration={650}
               delay={140}
               threshold={0.08}
+              forceVisible={forceShowForm}
             >
               <Card className="rounded-3xl border-border/70 bg-card/95 shadow-xs py-0">
                 <CardContent className="p-6 sm:p-8">
@@ -335,7 +416,7 @@ export default function Contacts() {
                         <input
                           ref={nameInputRef}
                           id="name"
-                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
+                          className="w-full px-3.5 py-2.5 text-base sm:text-sm scroll-mt-24 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
                           placeholder={t.contacts.form.namePlaceholder}
                           value={form.name}
                           onChange={handleChange}
@@ -352,7 +433,7 @@ export default function Contacts() {
                         <input
                           id="email"
                           type="email"
-                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
+                          className="w-full px-3.5 py-2.5 text-base sm:text-sm scroll-mt-24 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
                           placeholder={t.contacts.form.emailPlaceholder}
                           value={form.email}
                           onChange={handleChange}
@@ -370,7 +451,7 @@ export default function Contacts() {
                       </label>
                       <input
                         id="subject"
-                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
+                        className="w-full px-3.5 py-2.5 text-base sm:text-sm scroll-mt-24 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow"
                         placeholder={t.contacts.form.subjectPlaceholder}
                         value={form.subject}
                         onChange={handleChange}
@@ -388,7 +469,7 @@ export default function Contacts() {
                       <textarea
                         id="message"
                         rows={4}
-                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow resize-none"
+                        className="w-full px-3.5 py-2.5 text-base sm:text-sm scroll-mt-24 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-ring transition-shadow resize-none"
                         placeholder={t.contacts.form.messagePlaceholder}
                         value={form.message}
                         onChange={handleChange}

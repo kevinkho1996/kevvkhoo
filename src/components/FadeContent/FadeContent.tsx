@@ -12,6 +12,7 @@ interface FadeContentProps {
   initialOpacity?: number
   yOffset?: number
   className?: string
+  forceVisible?: boolean
 }
 
 const FadeContent: React.FC<FadeContentProps> = ({
@@ -25,12 +26,14 @@ const FadeContent: React.FC<FadeContentProps> = ({
   initialOpacity = 0,
   yOffset = 0,
   className = '',
+  forceVisible = false,
 }) => {
   const [inView, setInView] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    if (forceVisible) return
     const element = ref.current
     if (!element) return
 
@@ -68,7 +71,9 @@ const FadeContent: React.FC<FadeContentProps> = ({
       if (timeoutId) clearTimeout(timeoutId)
       observer.disconnect()
     }
-  }, [threshold, rootMargin, delay])
+  }, [threshold, rootMargin, delay, forceVisible])
+
+  const isVisible = inView || forceVisible
 
   const transitions = [
     `opacity ${duration}ms ${easing}`,
@@ -83,19 +88,19 @@ const FadeContent: React.FC<FadeContentProps> = ({
       ref={ref}
       className={className}
       style={
-        reducedMotion
+        reducedMotion || forceVisible
           ? undefined
           : {
-              opacity: inView ? 1 : initialOpacity,
+              opacity: isVisible ? 1 : initialOpacity,
               transform:
                 yOffset !== 0
-                  ? inView
+                  ? isVisible
                     ? 'translate3d(0, 0, 0)'
                     : `translate3d(0, ${yOffset}px, 0)`
                   : undefined,
-              filter: blur ? (inView ? 'blur(0px)' : 'blur(6px)') : undefined,
+              filter: blur ? (isVisible ? 'blur(0px)' : 'blur(6px)') : undefined,
               transition: transitions,
-              willChange: inView ? 'auto' : 'opacity, transform',
+              willChange: isVisible ? 'auto' : 'opacity, transform',
             }
       }
     >
