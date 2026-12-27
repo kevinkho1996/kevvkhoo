@@ -99,7 +99,7 @@ export default function Profile({
           aria-hidden="true"
           className="md:hidden absolute inset-0 z-0 pointer-events-none"
         >
-          <div className="relative h-full w-full">
+          <div className="relative h-full w-full animate-hero-fade">
             <picture>
               <source
                 media="(max-width: 767px)"
@@ -157,7 +157,10 @@ export default function Profile({
             {/* Top Group on Phone (Hello -> Bio -> Metrics); Full-height distributed on Tablet & Desktop */}
             <div className="w-full flex flex-col items-center md:items-start gap-3.5 [@media(max-height:740px)]:gap-2.5 md:gap-0 md:flex-1 md:justify-between">
               {/* Compact Metrics (Phone: below bio description; Tablet & Desktop: top-left) */}
-              <div className="order-2 md:order-1 animate-hero-rise">
+              <div
+                className="order-2 md:order-1 animate-hero-rise"
+                style={{ animationDelay: '80ms' }}
+              >
                 <div className="flex items-center justify-center md:justify-start gap-6 sm:gap-10 md:gap-12">
                   <div>
                     <p className="text-xl sm:text-2xl md:text-3xl font-light md:font-normal tabular-nums tracking-tight text-white md:text-foreground drop-shadow-[0_1px_8px_rgba(0,0,0,0.2)] md:drop-shadow-none">
@@ -241,7 +244,10 @@ export default function Profile({
                 </div>
 
                 {/* Tablet & Desktop Primary Actions */}
-                <div className="hidden md:block animate-hero-rise">
+                <div
+                  className="hidden md:block animate-hero-rise"
+                  style={{ animationDelay: '160ms' }}
+                >
                   <div className="flex flex-wrap items-center gap-3 pt-3">
                     <Button asChild className="rounded-full px-6 cursor-pointer">
                       <a
@@ -272,7 +278,10 @@ export default function Profile({
               </div>
 
               {/* Editorial Scroll Cue (Tablet & Desktop) */}
-              <div className="hidden md:block md:order-3 animate-hero-rise">
+              <div
+                className="hidden md:block md:order-3 animate-hero-rise"
+                style={{ animationDelay: '220ms' }}
+              >
                 <a
                   href="#about"
                   onClick={handleScrollToAbout}
@@ -285,7 +294,10 @@ export default function Profile({
             </div>
 
             {/* Phone-only Primary Actions (anchored cleanly at bottom over lower photo, centered) */}
-            <div className="md:hidden w-full pt-3 animate-hero-rise">
+            <div
+              className="md:hidden w-full pt-3 animate-hero-rise"
+              style={{ animationDelay: '160ms' }}
+            >
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 <Button
                   asChild
@@ -327,7 +339,7 @@ export default function Profile({
           {/* Standalone Desktop Portrait (only rendered when /profile is visited directly) */}
           {!hideDesktopPortrait && cutoutImgProps && (
             <div className="hidden md:flex md:col-span-6 lg:col-span-7 xl:col-span-6 justify-end self-end w-full">
-              <div className="w-full flex justify-end animate-hero-rise">
+              <div className="w-full flex justify-end animate-hero-portrait">
                 <div className="relative md:w-[400px] lg:w-[530px] xl:w-auto xl:h-[calc(100svh-7.5rem)] xl:max-h-[660px] xl:min-h-[540px] aspect-[1024/974] shrink-0">
                   <div
                     aria-hidden="true"
