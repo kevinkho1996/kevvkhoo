@@ -150,28 +150,41 @@ export function createContactChallenge(ip: string) {
   }
 }
 
+function getUpstashCredentials(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
+    process.env.KV_REST_API_URL?.trim()
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+    process.env.KV_REST_API_TOKEN?.trim()
+
+  if (!url || !token) return null
+  return { url, token }
+}
+
+type UpstashCommandResult<T> = { ok: true; result: T } | { ok: false }
+
 async function upstashCommand<T = unknown>(
   command: (string | number)[],
-): Promise<T | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) return null
+): Promise<UpstashCommandResult<T>> {
+  const creds = getUpstashCredentials()
+  if (!creds) return { ok: false }
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(creds.url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${creds.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(command),
       cache: 'no-store',
     })
-    if (!res.ok) return null
-    const data = (await res.json()) as { result?: T }
-    return data.result ?? null
+    if (!res.ok) return { ok: false }
+    const data = (await res.json()) as { result: T }
+    return { ok: true, result: data.result }
   } catch {
-    return null
+    return { ok: false }
   }
 }
 
@@ -198,7 +211,7 @@ async function consumeNonceOnce(
   pruneMemoryMaps(now)
 
   const redisKey = `contact:nonce:${nonce}`
-  const redisResult = await upstashCommand<string | null>([
+  const redisRes = await upstashCommand<string | null>([
     'SET',
     redisKey,
     '1',
@@ -206,8 +219,8 @@ async function consumeNonceOnce(
     ttlMs,
     'NX',
   ])
-  if (redisResult !== null) {
-    return redisResult === 'OK'
+  if (redisRes.ok) {
+    return redisRes.result === 'OK'
   }
 
   const existing = memoryUsedNonces.get(nonce)
@@ -326,21 +339,21 @@ async function incrementWindowCounter(
   const windowSeconds = Math.ceil(windowMs / 1000)
 
   // Distributed rate limiting via Upstash Redis REST API if configured
-  if (
-    process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
-    const count = await upstashCommand<number>(['INCR', key])
-    if (typeof count === 'number') {
+  if (getUpstashCredentials()) {
+    const countRes = await upstashCommand<number>(['INCR', key])
+    if (countRes.ok && typeof countRes.result === 'number') {
+      const count = countRes.result
       if (count === 1) {
         await upstashCommand(['EXPIRE', key, windowSeconds])
       }
       if (count > limit) {
-        const ttl = await upstashCommand<number>(['TTL', key])
+        const ttlRes = await upstashCommand<number>(['TTL', key])
         return {
           allowed: false,
           retryAfterSeconds:
-            typeof ttl === 'number' && ttl > 0 ? ttl : windowSeconds,
+            ttlRes.ok && typeof ttlRes.result === 'number' && ttlRes.result > 0
+              ? ttlRes.result
+              : windowSeconds,
         }
       }
       return { allowed: true, retryAfterSeconds: 0 }
