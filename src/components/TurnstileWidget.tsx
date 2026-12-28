@@ -7,18 +7,18 @@ interface TurnstileRenderOptions {
   sitekey: string
   theme?: 'light' | 'dark' | 'auto'
   size?: 'normal' | 'flexible' | 'compact'
-  callback?: (token: string) => void
+  callback?: (_token: string) => void
   'expired-callback'?: () => void
   'error-callback'?: () => void
 }
 
 interface TurnstileApi {
   render: (
-    container: HTMLElement,
-    options: TurnstileRenderOptions,
+    _container: HTMLElement,
+    _options: TurnstileRenderOptions,
   ) => string
-  reset: (widgetId?: string) => void
-  remove: (widgetId?: string) => void
+  reset: (_widgetId?: string) => void
+  remove: (_widgetId?: string) => void
 }
 
 declare global {
@@ -34,9 +34,10 @@ const TURNSTILE_SCRIPT_SRC =
 interface TurnstileWidgetProps {
   siteKey: string
   resetKey: number
-  onVerify: (token: string) => void
+  onVerify: (_token: string) => void
   onExpire: () => void
   onError?: () => void
+  onReady?: () => void
 }
 
 export function TurnstileWidget({
@@ -45,13 +46,14 @@ export function TurnstileWidget({
   onVerify,
   onExpire,
   onError,
+  onReady,
 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const widgetIdRef = useRef<string | null>(null)
-  const callbacksRef = useRef({ onVerify, onExpire, onError })
+  const callbacksRef = useRef({ onVerify, onExpire, onError, onReady })
   const { resolvedTheme } = useTheme()
 
-  callbacksRef.current = { onVerify, onExpire, onError }
+  callbacksRef.current = { onVerify, onExpire, onError, onReady }
 
   useEffect(() => {
     if (!siteKey) return
@@ -80,6 +82,7 @@ export function TurnstileWidget({
           callbacksRef.current.onError?.()
         },
       })
+      callbacksRef.current.onReady?.()
     }
 
     if (window.turnstile) {
@@ -98,11 +101,18 @@ export function TurnstileWidget({
       }
 
       const onLoad = () => renderWidget()
+      const onScriptError = () => {
+        if (!cancelled) {
+          callbacksRef.current.onError?.()
+        }
+      }
       script.addEventListener('load', onLoad)
+      script.addEventListener('error', onScriptError)
 
       return () => {
         cancelled = true
         script?.removeEventListener('load', onLoad)
+        script?.removeEventListener('error', onScriptError)
         if (widgetIdRef.current && window.turnstile) {
           try {
             window.turnstile.remove(widgetIdRef.current)

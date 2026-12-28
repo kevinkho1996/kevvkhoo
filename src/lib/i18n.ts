@@ -158,6 +158,16 @@ export const TRANSLATIONS = {
         errorMessage: 'Failed to send message. Please try again later.',
         sending: 'Sending...',
         submit: 'Send Message',
+        verifyTitle: 'Quick Security Check',
+        verifyDescription:
+          'Complete this quick check to confirm you are human and send your message.',
+        verifyLoading: 'Loading verification...',
+        verifySending: 'Verified! Sending your message...',
+        verifyError:
+          'Verification failed to load. Please try again.',
+        verifyRetry: 'Try Again',
+        verifyCancel: 'Cancel',
+        verifyClose: 'Close verification dialog',
       },
     },
     footer: {
@@ -319,6 +329,16 @@ export const TRANSLATIONS = {
         errorMessage: 'Gagal mengirim pesan. Coba lagi sebentar lagi ya.',
         sending: 'Mengirim...',
         submit: 'Kirim Pesan',
+        verifyTitle: 'Verifikasi Singkat',
+        verifyDescription:
+          'Selesaikan verifikasi singkat ini untuk memastikan kamu bukan bot sebelum pesan dikirim.',
+        verifyLoading: 'Memuat verifikasi...',
+        verifySending: 'Terverifikasi! Mengirim pesanmu...',
+        verifyError:
+          'Verifikasi gagal dimuat. Silakan coba lagi.',
+        verifyRetry: 'Coba Lagi',
+        verifyCancel: 'Batal',
+        verifyClose: 'Tutup dialog verifikasi',
       },
     },
     footer: {
