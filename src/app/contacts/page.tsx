@@ -424,6 +424,14 @@ export default function Contacts() {
   }, [])
 
   useEffect(() => {
+    if (status?.type !== 'success') return
+    const timerId = window.setTimeout(() => {
+      setStatus(null)
+    }, 5_000)
+    return () => window.clearTimeout(timerId)
+  }, [status])
+
+  useEffect(() => {
     if (!isVerifyModalOpen) return
 
     const previousOverflow = document.body.style.overflow
