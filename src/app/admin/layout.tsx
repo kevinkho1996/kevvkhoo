@@ -1,7 +1,12 @@
+import type { Metadata } from 'next'
 import AdminLayoutWrapper from './AdminLayoutWrapper'
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Admin Dashboard | Kevin Kantona',
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

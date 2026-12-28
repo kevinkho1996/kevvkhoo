@@ -1,10 +1,12 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { AdminSidebar } from './components/AdminSidebar'
 import { ClientMessages } from './components/ClientMessages'
 import { useAdminAuth } from './hooks/useAdminAuth'
 import { Menu } from 'lucide-react'
+
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000
 
 export default function AdminLayoutWrapper({
   children,
@@ -14,29 +16,43 @@ export default function AdminLayoutWrapper({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [isBlurred, setIsBlurred] = useState(false)
   const { user, loading, error, loginWithGoogle, logout } = useAdminAuth()
+  const lastActivityRef = useRef<number>(Date.now())
 
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout
+    if (!user) return
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+    lastActivityRef.current = Date.now()
+
+    const scheduleLogout = () => {
+      if (timeoutId) clearTimeout(timeoutId)
+      timeoutId = setTimeout(() => {
+        void logout()
+      }, IDLE_TIMEOUT_MS)
+    }
 
     const resetTimer = () => {
-      if (timeoutId) clearTimeout(timeoutId)
-      if (user) {
-        timeoutId = setTimeout(
-          () => {
-            logout()
-          },
-          15 * 60 * 1000,
-        ) // 15 minutes
+      lastActivityRef.current = Date.now()
+      scheduleLogout()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT_MS) {
+          void logout()
+        } else {
+          scheduleLogout()
+        }
       }
     }
 
-    if (user) {
-      resetTimer()
-      window.addEventListener('mousemove', resetTimer)
-      window.addEventListener('keydown', resetTimer)
-      window.addEventListener('click', resetTimer)
-      window.addEventListener('scroll', resetTimer)
-    }
+    scheduleLogout()
+    window.addEventListener('mousemove', resetTimer, { passive: true })
+    window.addEventListener('keydown', resetTimer)
+    window.addEventListener('click', resetTimer)
+    window.addEventListener('scroll', resetTimer, { passive: true })
+    window.addEventListener('touchstart', resetTimer, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       if (timeoutId) clearTimeout(timeoutId)
@@ -44,6 +60,8 @@ export default function AdminLayoutWrapper({
       window.removeEventListener('keydown', resetTimer)
       window.removeEventListener('click', resetTimer)
       window.removeEventListener('scroll', resetTimer)
+      window.removeEventListener('touchstart', resetTimer)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [user, logout])
 
