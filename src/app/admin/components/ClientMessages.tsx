@@ -52,8 +52,12 @@ export function ClientMessages() {
   }, [])
 
   const handleReply = (msg: Message) => {
-    const mailtoLink = `mailto:${msg.email}?subject=RE: ${msg.subject || 'Portfolio Inquiry'}&body=Hi ${msg.name},\n\n`
-    window.location.href = mailtoLink
+    const safeEmail = msg.email.replace(/[\r\n?&]/g, '').trim()
+    const subject = encodeURIComponent(
+      `RE: ${msg.subject || 'Portfolio Inquiry'}`,
+    )
+    const body = encodeURIComponent(`Hi ${msg.name},\n\n`)
+    window.location.href = `mailto:${encodeURIComponent(safeEmail)}?subject=${subject}&body=${body}`
   }
 
   const confirmDelete = async () => {
