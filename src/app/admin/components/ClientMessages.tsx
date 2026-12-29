@@ -53,11 +53,12 @@ export function ClientMessages() {
 
   const handleReply = (msg: Message) => {
     const safeEmail = msg.email.replace(/[\r\n?&]/g, '').trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeEmail)) return
     const subject = encodeURIComponent(
       `RE: ${msg.subject || 'Portfolio Inquiry'}`,
     )
     const body = encodeURIComponent(`Hi ${msg.name},\n\n`)
-    window.location.href = `mailto:${encodeURIComponent(safeEmail)}?subject=${subject}&body=${body}`
+    window.location.href = `mailto:${safeEmail}?subject=${subject}&body=${body}`
   }
 
   const confirmDelete = async () => {

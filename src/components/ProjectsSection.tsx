@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Project as ProjectType } from '@/lib/data'
+import { sanitizeExternalUrl } from '@/lib/utils'
 import SectionHeader from '@/components/SectionHeader/SectionHeader'
 import FadeContent from '@/components/FadeContent/FadeContent'
 import { useLanguage } from '@/components/language-provider'
@@ -18,20 +19,23 @@ interface ProjectsSectionProps {
 }
 
 function getHostname(url?: string): string | null {
-  if (!url) return null
+  const safeUrl = sanitizeExternalUrl(url)
+  if (!safeUrl) return null
   try {
-    return new URL(url).hostname.replace(/^www\./, '')
+    return new URL(safeUrl).hostname.replace(/^www\./, '')
   } catch {
     return null
   }
 }
 
 function getThumbnailSrc(project: ProjectType): string | null {
-  if (project.imageUrl && project.imageUrl.trim().length > 0) {
-    return project.imageUrl.trim()
+  const safeImageUrl = sanitizeExternalUrl(project.imageUrl)
+  if (safeImageUrl) {
+    return safeImageUrl
   }
-  if (project.url && /^https?:\/\//i.test(project.url.trim())) {
-    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(project.url.trim())}?w=640&h=400`
+  const safeProjectUrl = sanitizeExternalUrl(project.url)
+  if (safeProjectUrl) {
+    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(safeProjectUrl)}?w=640&h=400`
   }
   return null
 }
@@ -119,7 +123,7 @@ function ProjectPreview({
         className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors duration-300 pointer-events-none"
       />
 
-      {project.url && (
+      {sanitizeExternalUrl(project.url) && (
         <div
           aria-hidden="true"
           className="hidden md:flex absolute inset-0 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -237,6 +241,7 @@ export default function ProjectsSection({
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 auto-rows-fr">
               {displayedProjects.map((project, index) => {
+                const safeProjectUrl = sanitizeExternalUrl(project.url)
                 const displaySubtitle =
                   locale === 'id' &&
                   project.subtitleId &&
@@ -268,7 +273,7 @@ export default function ProjectsSection({
                         </p>
                       </div>
 
-                      {project.url && (
+                      {safeProjectUrl && (
                         <span
                           aria-hidden="true"
                           className="h-8 w-8 rounded-full border border-border/80 bg-background text-muted-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-colors flex items-center justify-center shrink-0 mt-0.5"
@@ -289,9 +294,9 @@ export default function ProjectsSection({
                     threshold={0.08}
                     className="h-full"
                   >
-                    {project.url ? (
+                    {safeProjectUrl ? (
                       <a
-                        href={project.url}
+                        href={safeProjectUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl"

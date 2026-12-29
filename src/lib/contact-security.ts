@@ -69,14 +69,17 @@ export function getClientIp(req: Request): string {
 function getAllowedHostnames(req: Request): Set<string> {
   const allowed = new Set<string>(PRODUCTION_ALLOWED_HOSTS)
 
-  const requestHost = req.headers.get('host')?.split(':')[0]?.toLowerCase()
-  if (requestHost) {
-    allowed.add(requestHost)
-  }
+  const envHostCandidates = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_BRANCH_URL,
+  ]
 
-  const vercelUrl = process.env.VERCEL_URL?.trim().toLowerCase()
-  if (vercelUrl) {
-    allowed.add(vercelUrl.replace(/^https?:\/\//, '').split('/')[0])
+  for (const candidate of envHostCandidates) {
+    const cleaned = candidate?.trim().toLowerCase()
+    if (cleaned) {
+      allowed.add(cleaned.replace(/^https?:\/\//, '').split('/')[0])
+    }
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()
@@ -89,6 +92,10 @@ function getAllowedHostnames(req: Request): Set<string> {
   }
 
   if (process.env.NODE_ENV !== 'production') {
+    const requestHost = req.headers.get('host')?.split(':')[0]?.toLowerCase()
+    if (requestHost) {
+      allowed.add(requestHost)
+    }
     allowed.add('localhost')
     allowed.add('127.0.0.1')
   }
@@ -114,6 +121,13 @@ export function verifyRequestOrigin(req: Request): boolean {
 
   try {
     const parsed = new URL(sourceHeader)
+    const isProduction = process.env.NODE_ENV === 'production'
+    const validProtocol = isProduction
+      ? parsed.protocol === 'https:'
+      : parsed.protocol === 'https:' || parsed.protocol === 'http:'
+    if (!validProtocol) {
+      return false
+    }
     return allowedHosts.has(parsed.hostname.toLowerCase())
   } catch {
     return false
@@ -179,6 +193,7 @@ async function upstashCommand<T = unknown>(
       },
       body: JSON.stringify(command),
       cache: 'no-store',
+      signal: AbortSignal.timeout(5_000),
     })
     if (!res.ok) return { ok: false }
     const data = (await res.json()) as { result: T }
@@ -392,6 +407,17 @@ export async function checkChallengeRateLimit(
   )
 }
 
+export async function checkAdminApiRateLimit(
+  ip: string,
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const ipHash = hashValue('admin', ip)
+  return incrementWindowCounter(
+    `admin:rl:api:${ipHash}`,
+    30,
+    10 * 60 * 1000,
+  )
+}
+
 export async function checkContactRateLimits(params: {
   ip: string
   email: string
@@ -518,6 +544,7 @@ export async function verifyTurnstileToken(params: {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
         cache: 'no-store',
+        signal: AbortSignal.timeout(8_000),
       },
     )
 
@@ -609,11 +636,11 @@ export async function saveContactMessageToFirestore(
       ],
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(8_000),
   })
 
   if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    console.error('Firestore contact write failed:', res.status, errText)
+    console.error('Firestore contact write failed:', res.status)
     return false
   }
 

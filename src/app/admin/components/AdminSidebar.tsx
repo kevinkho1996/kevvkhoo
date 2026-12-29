@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FolderGit2, Settings2, UserCircle2, LogOut, X } from 'lucide-react'
 import { AdminContext } from '../AdminLayoutWrapper'
+import { sanitizeExternalUrl } from '@/lib/utils'
 
 export function AdminSidebar({
   isOpen,
@@ -24,6 +25,8 @@ export function AdminSidebar({
     { label: 'Identity Profile', icon: UserCircle2, href: '/admin/identity' },
   ]
 
+  const safePhotoUrl = sanitizeExternalUrl(user?.photoURL)
+
   return (
     <aside
       className={`fixed md:relative flex flex-col items-start py-8 bg-white dark:bg-[#181d2f] z-30 shrink-0 transition-all ease-in-out duration-300 overflow-hidden whitespace-nowrap h-full shadow-2xl md:shadow-none
@@ -40,10 +43,11 @@ export function AdminSidebar({
       <div className="flex items-center justify-between w-full mb-12 px-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 via-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold text-xs shadow-lg shrink-0 overflow-hidden">
-            {user?.photoURL ? (
+            {safePhotoUrl ? (
               <img
-                src={user.photoURL}
+                src={safePhotoUrl}
                 alt="Admin"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             ) : (

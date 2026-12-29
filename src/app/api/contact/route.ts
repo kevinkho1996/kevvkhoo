@@ -220,6 +220,7 @@ export async function POST(req: Request) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${resendApiKey}`,
         },
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           from: 'Portfolio <onboarding@resend.dev>',
           to: [recipientEmail],

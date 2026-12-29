@@ -7,6 +7,7 @@ import { AdminHeader } from '../components/AdminHeader'
 import { AdminContext } from '../AdminLayoutWrapper'
 import { db } from '@/lib/firebase'
 import { revalidatePortfolioPaths } from '@/lib/revalidate'
+import { sanitizeExternalUrl } from '@/lib/utils'
 import {
   collection,
   onSnapshot,
@@ -66,14 +67,40 @@ export default function ProjectRegistryPage() {
 
   const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    const trimmedUrl = newProject.url.trim()
+    const trimmedImageUrl = newProject.imageUrl.trim()
+
+    const safeUrl = trimmedUrl ? sanitizeExternalUrl(trimmedUrl) : ''
+    if (trimmedUrl && !safeUrl) {
+      alert('Project URL must be a valid http:// or https:// URL.')
+      return
+    }
+
+    const safeImageUrl = trimmedImageUrl
+      ? sanitizeExternalUrl(trimmedImageUrl)
+      : ''
+    if (trimmedImageUrl && !safeImageUrl) {
+      alert('Thumbnail URL must be a valid http:// or https:// URL.')
+      return
+    }
+
+    const sanitizedPayload = {
+      title: newProject.title.trim(),
+      subtitle: newProject.subtitle.trim(),
+      subtitleId: newProject.subtitleId.trim(),
+      url: safeUrl ?? '',
+      imageUrl: safeImageUrl ?? '',
+    }
+
     try {
       if (editingProject) {
         await updateDoc(doc(db, 'portfolio_projects', editingProject.id), {
-          ...newProject,
+          ...sanitizedPayload,
         })
       } else {
         await addDoc(collection(db, 'portfolio_projects'), {
-          ...newProject,
+          ...sanitizedPayload,
           date: new Date().toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
